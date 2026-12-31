@@ -112,5 +112,5 @@ Building enterprise Generative AI platforms, cloud-native distributed systems, a
 ```text
 .
 ├── index.html          # Portfolio & Digital Garden hub (GitHub Pages)
-├── system-design/      # Interactive chapters, manifest.js, Mermaid diagrams
+├── system_design_guide/      # Interactive chapters, manifest.js, Mermaid diagrams
 └── notes/              # AWS, AI, and architecture PDFs / HTML notes
