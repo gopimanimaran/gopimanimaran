@@ -1,4 +1,4 @@
-# Hi there 👋 I'm Gopi Manimaran
+# Hi 👋 I'm Gopi Manimaran
 
 ![Profile Views](https://komarev.com/ghpvc/?username=gopimanimaran&color=111827&style=flat-square&label=Profile+Views)
 
