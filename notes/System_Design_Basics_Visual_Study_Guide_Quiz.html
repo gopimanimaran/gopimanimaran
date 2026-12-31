@@ -1,0 +1,2507 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="artifact-type" content="narrative">
+  <meta name="design-style" content="riso">
+  <title>System Design Foundations — Part 1 Study Guide</title>
+  <link href="https://fonts.googleapis.com/css2?family=Archivo:ital,wght@0,100..900;1,100..900&family=Work+Sans:ital,wght@0,100..900;1,100..900&family=Space+Mono:ital,wght@0,400;0,700;1,400;1,700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      color-scheme: light;
+
+      /* Page and surfaces */
+      --background: #f7f3ea;
+      --surface-container-low: #ffffff;
+      --surface-container: #efe8d8;
+      --surface-container-high: #fff8b3;
+
+      /* Ink */
+      --on-surface: #1d2a5a;
+      --on-surface-variant: #3d4775;
+
+      /* Rules */
+      --outline: #1d2a5a;
+      --outline-variant: #c3c6d9;
+
+      /* Accents */
+      --primary: #006aa8;
+      --on-primary: #ffffff;
+      --primary-container: #ffe800;
+      --on-primary-container: #1d2a5a;
+      --secondary: #ff52b4;
+      --tertiary: #d00074;
+      --error: #c0262d;
+      --on-error: #ffffff;
+
+      /* Data series */
+      --data-1: #0078bf;
+      --data-2: #d00074;
+      --data-3: #1d2a5a;
+      --data-4: #d9531e;
+      --data-context: #b4b8cc;
+
+      /* Semantic */
+      --positive: #0b6e4f;
+      --positive-bg: #e3f5ed;
+      --error-bg: #fdeaea;
+      --warning: #9a5b00;
+      --focus: var(--primary);
+
+      /* Fonts */
+      --font-headline: 'Archivo', sans-serif;
+      --font-body: 'Work Sans', sans-serif;
+      --font-label: 'Space Mono', monospace;
+
+      /* Shape */
+      --rounded: 0.25rem;
+      --rounded-lg: 0.5rem;
+      --rounded-full: 9999px;
+
+      /* Style effects */
+      --misregister: 3px 2px 0 rgb(255 82 180 / 0.85);
+      --ink-border: 2px solid var(--outline);
+      --offset-pink: 5px 5px 0 var(--secondary);
+      --offset-blue: 5px 5px 0 var(--primary);
+      --offset-sm: 3px 3px 0 var(--primary);
+      --halftone: radial-gradient(rgb(29 42 90 / 0.07) 1px, transparent 1.2px);
+      --halftone-size: 6px 6px;
+
+      /* Type scale (Narrative) */
+      --display-size: clamp(2.5rem, 1.4rem + 4vw, 4.5rem);
+      --headline-size: clamp(1.65rem, 1.2rem + 1.8vw, 2.35rem);
+      --subhead-size: clamp(1.15rem, 1.05rem + 0.5vw, 1.4rem);
+      --body-size: clamp(1.0625rem, 1rem + 0.2vw, 1.125rem);
+      --label-size: clamp(0.75rem, 0.72rem + 0.12vw, 0.8125rem);
+
+      /* Spacing scale (4pt base) */
+      --space-xs: 0.25rem;
+      --space-sm: 0.5rem;
+      --space-md: 1rem;
+      --space-lg: 1.5rem;
+      --space-xl: 2.5rem;
+      --space-2xl: 4rem;
+      --space-3xl: 6rem;
+
+      /* Motion */
+      --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+      --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
+      --dur-micro: 120ms;
+      --dur-short: 220ms;
+      --dur-long: 420ms;
+    }
+
+    /* Base reset */
+    *, *::before, *::after { box-sizing: border-box; }
+    html { scroll-behavior: smooth; overflow-x: clip; margin: 0; padding: 0; }
+    body {
+      overflow-x: clip;
+      margin: 0;
+      padding: 0;
+      background-color: var(--background);
+      background-image: var(--halftone);
+      background-size: var(--halftone-size);
+      color: var(--on-surface);
+      font-family: var(--font-body);
+      font-size: var(--body-size);
+      line-height: 1.6;
+    }
+    header { position: static !important; }
+
+    .page-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr);
+      gap: var(--space-xl);
+      padding: var(--space-xl) var(--space-lg) var(--space-3xl);
+      max-width: 1040px;
+      margin: 0 auto;
+      overflow: hidden;
+    }
+    .page-grid * { min-width: 0; }
+
+    button, input, select { font-family: inherit; }
+
+    :focus-visible {
+      outline: 3px solid var(--focus);
+      outline-offset: 2px;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        transition-duration: 0.01ms !important;
+        scroll-behavior: auto !important;
+      }
+    }
+
+    /* Typography */
+    .misregister {
+      font-family: var(--font-headline);
+      font-weight: 900;
+      text-transform: uppercase;
+      letter-spacing: -0.02em;
+      line-height: 1.02;
+      color: var(--primary);
+      text-shadow: var(--misregister);
+      margin: 0;
+    }
+
+    h1.misregister {
+      font-size: var(--display-size);
+    }
+
+    h2.misregister {
+      font-size: var(--headline-size);
+    }
+
+    h3.subhead {
+      font-family: var(--font-headline);
+      font-weight: 800;
+      font-size: var(--subhead-size);
+      letter-spacing: -0.01em;
+      line-height: 1.2;
+      color: var(--on-surface);
+      margin: 0 0 var(--space-sm);
+    }
+
+    p {
+      margin: 0 0 var(--space-md);
+      max-width: 65ch;
+    }
+
+    p:last-child { margin-bottom: 0; }
+
+    .stamp {
+      display: inline-flex;
+      align-items: center;
+      gap: var(--space-xs);
+      font-family: var(--font-label);
+      font-weight: 700;
+      font-size: var(--label-size);
+      text-transform: uppercase;
+      letter-spacing: 0.07em;
+      background: var(--primary);
+      color: var(--on-primary);
+      border-radius: var(--rounded-full);
+      padding: var(--space-xs) var(--space-md);
+      line-height: 1.2;
+    }
+
+    .stamp--yellow {
+      background: var(--primary-container);
+      color: var(--on-primary-container);
+      border: var(--ink-border);
+    }
+
+    .stamp--done {
+      background: var(--positive);
+      color: var(--on-primary);
+    }
+
+    .highlight-ink {
+      background: var(--primary-container);
+      color: var(--on-primary-container);
+      padding: 0 var(--space-xs);
+      font-weight: 600;
+    }
+
+    /* Ink blocks */
+    .ink-block {
+      background: var(--surface-container-low);
+      border: var(--ink-border);
+      border-radius: var(--rounded-lg);
+      box-shadow: var(--offset-pink);
+      padding: var(--space-lg);
+    }
+
+    .ink-block--blue {
+      box-shadow: var(--offset-blue);
+    }
+
+    .ink-block--yellow {
+      background: var(--surface-container-high);
+      box-shadow: var(--offset-blue);
+    }
+
+    /* Hero */
+    .hero {
+      display: grid;
+      gap: var(--space-lg);
+      padding-bottom: var(--space-lg);
+      border-bottom: 2px solid var(--outline);
+    }
+
+    .hero-meta {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: var(--space-sm);
+    }
+
+    .hero-lede {
+      font-size: var(--subhead-size);
+      line-height: 1.45;
+      max-width: 60ch;
+      color: var(--on-surface);
+      margin: 0;
+    }
+
+    /* Progress & Index Panel */
+    .overview-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1.3fr) minmax(0, 2fr);
+      gap: var(--space-lg);
+      align-items: stretch;
+    }
+
+    .progress-card {
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: var(--space-md);
+    }
+
+    .progress-score-row {
+      display: flex;
+      align-items: baseline;
+      gap: var(--space-md);
+      flex-wrap: wrap;
+    }
+
+    .big-figure {
+      font-family: var(--font-headline);
+      font-weight: 900;
+      font-size: clamp(2.25rem, 1.8rem + 1.5vw, 3.25rem);
+      line-height: 1;
+      color: var(--on-surface);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .mono-label {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--on-surface-variant);
+    }
+
+    .progress-track {
+      width: 100%;
+      height: 14px;
+      background: var(--surface-container);
+      border: var(--ink-border);
+      border-radius: var(--rounded-full);
+      overflow: hidden;
+    }
+
+    .progress-fill {
+      height: 100%;
+      width: 0%;
+      background: var(--primary);
+      transition: width var(--dur-short) var(--ease-out);
+    }
+
+    .progress-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-sm);
+      align-items: center;
+    }
+
+    .toc-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(210px, 100%), 1fr));
+      gap: var(--space-sm);
+    }
+
+    .toc-link {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--space-sm);
+      min-height: 44px;
+      padding: var(--space-xs) var(--space-sm);
+      border: var(--ink-border);
+      border-radius: var(--rounded);
+      background: var(--surface-container-low);
+      color: var(--on-surface);
+      text-decoration: none;
+      font-size: 0.875rem;
+      font-weight: 600;
+      transition: transform var(--dur-micro) var(--ease-out), box-shadow var(--dur-micro) var(--ease-out), background-color var(--dur-micro) var(--ease-out);
+    }
+
+    .toc-link:hover {
+      background: var(--surface-container-high);
+      transform: translate(-1px, -1px);
+      box-shadow: var(--offset-sm);
+    }
+
+    .toc-num {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      color: var(--primary);
+      font-weight: 700;
+      flex-shrink: 0;
+    }
+
+    .toc-title {
+      flex: 1;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .toc-status {
+      font-family: var(--font-label);
+      font-size: 0.7rem;
+      padding: calc(var(--space-xs) * 0.5) var(--space-xs);
+      border-radius: var(--rounded-full);
+      border: 1px solid var(--outline);
+      background: var(--surface-container);
+      color: var(--on-surface);
+      font-variant-numeric: tabular-nums;
+      flex-shrink: 0;
+    }
+
+    .toc-status--complete {
+      background: var(--positive);
+      color: var(--on-primary);
+      border-color: var(--positive);
+    }
+
+    /* Buttons */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: var(--space-xs);
+      min-height: 44px;
+      padding: var(--space-xs) var(--space-md);
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      border: var(--ink-border);
+      border-radius: var(--rounded);
+      cursor: pointer;
+      transition: transform var(--dur-micro) var(--ease-out), box-shadow var(--dur-micro) var(--ease-out), background-color var(--dur-micro) var(--ease-out);
+    }
+
+    .btn--primary {
+      background: var(--secondary);
+      color: var(--on-surface);
+      box-shadow: var(--offset-sm);
+    }
+
+    .btn--primary:hover {
+      transform: translate(1px, 1px);
+      box-shadow: 2px 2px 0 var(--primary);
+    }
+
+    .btn--secondary {
+      background: var(--surface-container-low);
+      color: var(--on-surface);
+      box-shadow: 2px 2px 0 var(--outline);
+    }
+
+    .btn--secondary:hover {
+      background: var(--surface-container-high);
+    }
+
+    .btn--yellow {
+      background: var(--primary-container);
+      color: var(--on-primary-container);
+      box-shadow: var(--offset-sm);
+    }
+
+    .btn--active {
+      background: var(--primary);
+      color: var(--on-primary);
+      box-shadow: none;
+      transform: translate(2px, 2px);
+    }
+
+    .btn:active {
+      transform: translate(2px, 2px);
+      box-shadow: none;
+    }
+
+    .btn:disabled {
+      opacity: 0.55;
+      cursor: not-allowed;
+    }
+
+    /* Topic sections */
+    .topic-section {
+      display: grid;
+      gap: var(--space-lg);
+      padding-top: var(--space-xl);
+      border-top: 2px solid var(--outline);
+      scroll-margin-top: var(--space-md);
+    }
+
+    .topic-header {
+      display: grid;
+      gap: var(--space-sm);
+    }
+
+    .topic-header-top {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--space-sm);
+    }
+
+    .topic-body-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1.08fr);
+      gap: var(--space-lg);
+      align-items: start;
+    }
+
+    .analogy-card {
+      display: grid;
+      gap: var(--space-md);
+    }
+
+    .eli10-box {
+      background: var(--surface-container-high);
+      border: var(--ink-border);
+      border-radius: var(--rounded-lg);
+      padding: var(--space-md);
+    }
+
+    .eli10-label {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--tertiary);
+      margin-bottom: var(--space-xs);
+    }
+
+    .takeaway-list {
+      margin: 0;
+      padding-left: var(--space-lg);
+      display: grid;
+      gap: var(--space-xs);
+    }
+
+    .takeaway-list li {
+      line-height: 1.5;
+    }
+
+    /* Interactive Diagram Frame */
+    .diagram-card {
+      display: grid;
+      gap: var(--space-md);
+      container-type: inline-size;
+    }
+
+    @container (max-width: 420px) {
+      .diagram-head {
+        flex-direction: column;
+        align-items: flex-start;
+      }
+    }
+
+    .diagram-head {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--space-sm);
+      border-bottom: 2px solid var(--outline);
+      padding-bottom: var(--space-sm);
+    }
+
+    .diagram-controls {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-sm);
+    }
+
+    .diagram-stage {
+      background: var(--background);
+      border: var(--ink-border);
+      border-radius: var(--rounded);
+      padding: var(--space-md);
+      overflow: hidden;
+    }
+
+    .diagram-stage svg {
+      display: block;
+      width: 100%;
+      height: auto;
+    }
+
+    .diagram-caption {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      color: var(--on-surface-variant);
+      background: var(--surface-container);
+      border-left: 4px solid var(--primary);
+      padding: var(--space-sm) var(--space-md);
+      line-height: 1.45;
+    }
+
+    /* Overprint SVG helpers */
+    .riso-overprint {
+      mix-blend-mode: multiply;
+    }
+
+    /* Quiz block */
+    .quiz-block {
+      display: grid;
+      gap: var(--space-md);
+    }
+
+    .quiz-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(320px, 100%), 1fr));
+      gap: var(--space-lg);
+    }
+
+    .quiz-question-card {
+      display: grid;
+      gap: var(--space-sm);
+      align-content: start;
+      background: var(--surface-container-low);
+      border: var(--ink-border);
+      border-radius: var(--rounded-lg);
+      padding: var(--space-md);
+      box-shadow: var(--offset-sm);
+    }
+
+    .quiz-q-title {
+      font-weight: 700;
+      font-size: 1rem;
+      line-height: 1.4;
+      color: var(--on-surface);
+    }
+
+    .quiz-options {
+      display: grid;
+      gap: var(--space-sm);
+    }
+
+    .quiz-option {
+      display: flex;
+      align-items: flex-start;
+      gap: var(--space-sm);
+      width: 100%;
+      min-height: 44px;
+      padding: var(--space-sm) var(--space-md);
+      text-align: left;
+      background: var(--background);
+      color: var(--on-surface);
+      border: var(--ink-border);
+      border-radius: var(--rounded);
+      font-size: 0.95rem;
+      line-height: 1.4;
+      cursor: pointer;
+      transition: background-color var(--dur-micro) var(--ease-out), transform var(--dur-micro) var(--ease-out);
+    }
+
+    .quiz-option:hover:not(:disabled) {
+      background: var(--surface-container-high);
+      transform: translate(-1px, -1px);
+    }
+
+    .quiz-option--correct {
+      background: var(--positive-bg);
+      border-color: var(--positive);
+      color: var(--on-surface);
+      font-weight: 600;
+    }
+
+    .quiz-option--wrong {
+      background: var(--error-bg);
+      border-color: var(--error);
+      color: var(--error);
+      font-weight: 600;
+    }
+
+    .quiz-option-letter {
+      font-family: var(--font-label);
+      font-weight: 700;
+      font-size: var(--label-size);
+      padding: calc(var(--space-xs) * 0.5) var(--space-xs);
+      border: 1px solid var(--outline);
+      border-radius: var(--rounded);
+      background: var(--surface-container-low);
+      color: var(--on-surface);
+      flex-shrink: 0;
+      margin-top: 1px;
+    }
+
+    .quiz-feedback {
+      font-size: 0.92rem;
+      line-height: 1.45;
+      padding: var(--space-sm) var(--space-md);
+      border-radius: var(--rounded);
+      border: var(--ink-border);
+      display: none;
+    }
+
+    .quiz-feedback--visible { display: block; }
+    .quiz-feedback--correct {
+      background: var(--positive-bg);
+      border-color: var(--positive);
+      color: var(--on-surface);
+    }
+    .quiz-feedback--wrong {
+      background: var(--error-bg);
+      border-color: var(--error);
+      color: var(--on-surface);
+    }
+
+    /* Reference Cheat Sheet Table */
+    .ref-table-wrap {
+      overflow-x: auto;
+    }
+
+    table.riso-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.95rem;
+    }
+
+    table.riso-table th {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      text-align: left;
+      padding: var(--space-sm) var(--space-md);
+      border-bottom: 2px solid var(--outline);
+      color: var(--on-surface);
+    }
+
+    table.riso-table td {
+      padding: var(--space-sm) var(--space-md);
+      border-bottom: 1px solid var(--outline-variant);
+      vertical-align: top;
+    }
+
+    table.riso-table td.num, table.riso-table th.num {
+      text-align: right;
+      font-family: var(--font-label);
+      font-variant-numeric: tabular-nums;
+      white-space: nowrap;
+    }
+
+    table.riso-table tr.row-highlight {
+      background: var(--primary-container);
+      color: var(--on-primary-container);
+      font-weight: 600;
+    }
+
+    .footer-note {
+      border-top: 2px solid var(--outline);
+      padding-top: var(--space-lg);
+      font-size: 0.9rem;
+      color: var(--on-surface-variant);
+      display: grid;
+      gap: var(--space-sm);
+    }
+
+    /* Responsive adjustments */
+    @media (max-width: 820px) {
+      .overview-grid,
+      .topic-body-grid {
+        grid-template-columns: minmax(0, 1fr);
+      }
+    }
+
+    @media (max-width: 640px) {
+      .page-grid {
+        padding: var(--space-md) var(--space-md) var(--space-2xl);
+        gap: var(--space-lg);
+      }
+      .ink-block {
+        padding: var(--space-md);
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="page-grid">
+    <!-- Hero -->
+    <header class="hero">
+      <div class="hero-meta">
+        <span class="stamp">Part 1 · Core Foundations</span>
+        <span class="stamp stamp--yellow">11 Building Blocks · 22 Checks</span>
+      </div>
+      <h1 class="misregister">System Design<br>Building Blocks</h1>
+      <p class="hero-lede">
+        How software systems serve millions of people without slowing down or breaking — explained with everyday analogies, interactive diagrams, and bite-sized quizzes you can revisit anytime.
+      </p>
+    </header>
+
+    <!-- Overview: Progress + Jump Index -->
+    <section class="overview-grid" aria-label="Study progress and topic map">
+      <div class="ink-block ink-block--yellow progress-card">
+        <div>
+          <div class="mono-label">Your Mastery Tracker</div>
+          <div class="progress-score-row">
+            <span class="big-figure" id="score-display">0 / 22</span>
+            <span class="mono-label" id="topics-mastered-label">0 of 11 topics mastered</span>
+          </div>
+          <p class="mono-label" id="progress-empty-hint" style="margin-top: var(--space-xs); text-transform: none; letter-spacing: 0;">
+            Answer any quiz below to save your progress automatically.
+          </p>
+        </div>
+        <div class="progress-track" aria-hidden="true">
+          <div class="progress-fill" id="progress-bar-fill"></div>
+        </div>
+        <div class="progress-actions">
+          <button type="button" class="btn btn--secondary" id="reset-progress-btn" onclick="handleResetProgress(this)">
+            Reset Progress
+          </button>
+          <span class="mono-label" id="reset-status-msg" aria-live="polite"></span>
+        </div>
+      </div>
+
+      <nav class="ink-block ink-block--blue" aria-label="Jump to foundational topic">
+        <div class="mono-label" style="margin-bottom: var(--space-sm);">Topic Index — Jump Anywhere</div>
+        <div class="toc-grid" id="toc-grid">
+          <a class="toc-link" href="#topic-1"><span class="toc-num">01</span><span class="toc-title">Performance vs. Scalability</span><span class="toc-status" id="toc-status-1">0/2</span></a>
+          <a class="toc-link" href="#topic-2"><span class="toc-num">02</span><span class="toc-title">Latency vs. Throughput</span><span class="toc-status" id="toc-status-2">0/2</span></a>
+          <a class="toc-link" href="#topic-3"><span class="toc-num">03</span><span class="toc-title">Networking Essentials</span><span class="toc-status" id="toc-status-3">0/2</span></a>
+          <a class="toc-link" href="#topic-4"><span class="toc-num">04</span><span class="toc-title">Database Fundamentals</span><span class="toc-status" id="toc-status-4">0/2</span></a>
+          <a class="toc-link" href="#topic-5"><span class="toc-num">05</span><span class="toc-title">Load Balancers</span><span class="toc-status" id="toc-status-5">0/2</span></a>
+          <a class="toc-link" href="#topic-6"><span class="toc-num">06</span><span class="toc-title">Caching &amp; CDNs</span><span class="toc-status" id="toc-status-6">0/2</span></a>
+          <a class="toc-link" href="#topic-7"><span class="toc-num">07</span><span class="toc-title">Queues &amp; Async</span><span class="toc-status" id="toc-status-7">0/2</span></a>
+          <a class="toc-link" href="#topic-8"><span class="toc-num">08</span><span class="toc-title">Replication &amp; Sharding</span><span class="toc-status" id="toc-status-8">0/2</span></a>
+          <a class="toc-link" href="#topic-9"><span class="toc-num">09</span><span class="toc-title">Consistent Hashing</span><span class="toc-status" id="toc-status-9">0/2</span></a>
+          <a class="toc-link" href="#topic-10"><span class="toc-num">10</span><span class="toc-title">Rate Limiting</span><span class="toc-status" id="toc-status-10">0/2</span></a>
+          <a class="toc-link" href="#topic-11"><span class="toc-num">11</span><span class="toc-title">CAP &amp; Consistency</span><span class="toc-status" id="toc-status-11">0/2</span></a>
+        </div>
+      </nav>
+    </section>
+
+    <!-- TOPIC 1: Performance vs Scalability -->
+    <section class="topic-section" id="topic-1">
+      <div class="topic-header">
+        <div class="topic-header-top">
+          <span class="stamp">01 · Core Foundations</span>
+          <span class="stamp stamp--yellow" id="badge-topic-1">Quiz: 0 / 2</span>
+        </div>
+        <h2 class="misregister">Performance vs. Scalability</h2>
+      </div>
+
+      <div class="topic-body-grid">
+        <div class="analogy-card">
+          <div class="eli10-box">
+            <div class="eli10-label">Like You Are 10: The Lemonade Stand</div>
+            <p>
+              Suppose you can squeeze and pour one cup of lemonade in <strong>5 seconds</strong>. That is awesome <span class="highlight-ink">performance</span>!
+            </p>
+            <p>
+              Now imagine 500 kids rush out of school at once. With only one pitcher and one spoon, the line stretches down the street and everyone waits 40 minutes. You have a <strong>scalability</strong> problem. Hiring two friends and setting up two extra pitchers so 500 kids still get lemonade in 5 seconds is <span class="highlight-ink">scaling</span>.
+            </p>
+          </div>
+          <div class="ink-block ink-block--blue">
+            <h3 class="subhead">How Real Systems Use It</h3>
+            <ul class="takeaway-list">
+              <li><strong>Performance problem:</strong> Your system is slow even for a single user.</li>
+              <li><strong>Scalability problem:</strong> Fast for one user, slows down under heavy crowds.</li>
+              <li><strong>Vertical scaling (scale up):</strong> Buying a bigger, faster computer — simple, but eventually hits a physical size limit.</li>
+              <li><strong>Horizontal scaling (scale out):</strong> Adding more identical computers side by side — harder to coordinate, nearly unlimited room to grow.</li>
+            </ul>
+          </div>
+        </div>
+
+        <div class="ink-block diagram-card">
+          <div class="diagram-head">
+            <span class="mono-label">Interactive Diagram · Crowd Test</span>
+            <div class="diagram-controls">
+              <button type="button" class="btn btn--secondary btn--active" id="t1-btn-single" onclick="setTopic1Mode('single')">1 User</button>
+              <button type="button" class="btn btn--secondary" id="t1-btn-unscaled" onclick="setTopic1Mode('unscaled')">Crowd (Unscaled)</button>
+              <button type="button" class="btn btn--secondary" id="t1-btn-scaled" onclick="setTopic1Mode('scaled')">Crowd (Horizontal)</button>
+            </div>
+          </div>
+          <div class="diagram-stage">
+            <svg id="svg-topic-1" viewBox="0 0 460 220" aria-label="Performance versus scalability diagram"></svg>
+          </div>
+          <div class="diagram-caption" id="caption-topic-1">
+            With 1 user, one server responds in 50 ms — great performance. Click "Crowd (Unscaled)" to see what happens when 100x traffic arrives.
+          </div>
+        </div>
+      </div>
+
+      <div class="quiz-block" id="quiz-topic-1"></div>
+    </section>
+
+    <!-- TOPIC 2: Latency vs Throughput -->
+    <section class="topic-section" id="topic-2">
+      <div class="topic-header">
+        <div class="topic-header-top">
+          <span class="stamp">02 · Core Foundations</span>
+          <span class="stamp stamp--yellow" id="badge-topic-2">Quiz: 0 / 2</span>
+        </div>
+        <h2 class="misregister">Latency vs. Throughput</h2>
+      </div>
+
+      <div class="topic-body-grid">
+        <div class="analogy-card">
+          <div class="eli10-box">
+            <div class="eli10-label">Like You Are 10: Sports Car vs. School Bus Highway</div>
+            <p>
+              <strong>Latency</strong> is how long it takes <em>one</em> car to drive from your house to school — say, <strong>10 minutes</strong>.
+            </p>
+            <p>
+              <strong>Throughput</strong> is how many people arrive at the school gate <em>each minute</em>. A tiny sports car arrives super fast (low latency), while a 6-lane highway packed with school buses brings way more students per minute (high throughput).
+            </p>
+          </div>
+          <div class="ink-block">
+            <h3 class="subhead">Key Facts &amp; Speed Ladder</h3>
+            <ul class="takeaway-list">
+              <li><strong>Latency</strong> is measured in time (milliseconds or nanoseconds).</li>
+              <li><strong>Throughput</strong> is measured in work per second (requests/sec or MB/sec).</li>
+              <li><strong>Goal:</strong> Maximize throughput while keeping latency within an acceptable limit.</li>
+              <li><strong>Rule of thumb:</strong> Reading from memory (~100 ns) is over a million times faster than sending a packet across an ocean (~150 ms).</li>
+            </ul>
+          </div>
+        </div>
+
+        <div class="ink-block ink-block--blue diagram-card">
+          <div class="diagram-head">
+            <span class="mono-label">Interactive Diagram · Lane Comparison</span>
+            <div class="diagram-controls">
+              <button type="button" class="btn btn--secondary btn--active" id="t2-btn-sports" onclick="setTopic2Mode('sports')">Sports Car</button>
+              <button type="button" class="btn btn--secondary" id="t2-btn-highway" onclick="setTopic2Mode('highway')">4-Lane Bus Highway</button>
+              <button type="button" class="btn btn--secondary" id="t2-btn-jam" onclick="setTopic2Mode('jam')">Overloaded Jam</button>
+            </div>
+          </div>
+          <div class="diagram-stage">
+            <svg id="svg-topic-2" viewBox="0 0 460 220" aria-label="Latency versus throughput diagram"></svg>
+          </div>
+          <div class="diagram-caption" id="caption-topic-2">
+            Sports Car: Low latency (fast trip), low throughput (only 2 riders arrive per trip).
+          </div>
+        </div>
+      </div>
+
+      <div class="quiz-block" id="quiz-topic-2"></div>
+    </section>
+
+    <!-- TOPIC 3: Networking Essentials -->
+    <section class="topic-section" id="topic-3">
+      <div class="topic-header">
+        <div class="topic-header-top">
+          <span class="stamp">03 · Networking Essentials</span>
+          <span class="stamp stamp--yellow" id="badge-topic-3">Quiz: 0 / 2</span>
+        </div>
+        <h2 class="misregister">DNS, TCP vs. UDP, HTTP, REST / gRPC / WebSockets</h2>
+      </div>
+
+      <div class="topic-body-grid">
+        <div class="analogy-card">
+          <div class="eli10-box">
+            <div class="eli10-label">Like You Are 10: Address Books, Mail Rules &amp; Walkie-Talkies</div>
+            <p>
+              <strong>DNS</strong> is your phone's contacts list: you type a friendly name, and DNS looks up the hidden house address (IP number).
+            </p>
+            <p>
+              <strong>TCP vs. UDP:</strong> TCP is <em>signed delivery</em> that checks every box arrived in order and resends lost ones. UDP is <em>tossing postcards over a fence</em> as fast as possible — great for live video calls where speed beats waiting for one dropped frame.
+            </p>
+            <p>
+              <strong>REST, gRPC, WebSockets:</strong> HTTP is the mail truck. <strong>REST</strong> orders from a clear paper menu; <strong>gRPC</strong> uses super-compact kitchen shorthand between internal servers; <strong>WebSockets</strong> keeps a two-way walkie-talkie open so both sides can talk anytime!
+            </p>
+          </div>
+          <div class="ink-block">
+            <h3 class="subhead">When to Pick Which</h3>
+            <ul class="takeaway-list">
+              <li><strong>DNS Caching (TTL):</strong> Browsers and routers remember addresses briefly so you don't look them up on every click.</li>
+              <li><strong>REST (over HTTP):</strong> Human-readable JSON, universal for public web APIs.</li>
+              <li><strong>gRPC (over HTTP/2):</strong> Tiny binary messages, fast service-to-service calls.</li>
+              <li><strong>WebSockets:</strong> Persistent two-way pipe for live chat, collaborative cursors, and instant alerts.</li>
+            </ul>
+          </div>
+        </div>
+
+        <div class="ink-block ink-block--yellow diagram-card">
+          <div class="diagram-head">
+            <span class="mono-label">Interactive Diagram · Protocol Switcher</span>
+            <div class="diagram-controls">
+              <button type="button" class="btn btn--secondary btn--active" id="t3-btn-dns" onclick="setTopic3Mode('dns')">DNS Lookup</button>
+              <button type="button" class="btn btn--secondary" id="t3-btn-tcpudp" onclick="setTopic3Mode('tcpudp')">TCP vs. UDP</button>
+              <button type="button" class="btn btn--secondary" id="t3-btn-apis" onclick="setTopic3Mode('apis')">REST / gRPC / WS</button>
+            </div>
+          </div>
+          <div class="diagram-stage">
+            <svg id="svg-topic-3" viewBox="0 0 460 220" aria-label="Networking protocols diagram"></svg>
+          </div>
+          <div class="diagram-caption" id="caption-topic-3">
+            Step 1: Browser asks DNS for the IP address, then connects directly to the server.
+          </div>
+        </div>
+      </div>
+
+      <div class="quiz-block" id="quiz-topic-3"></div>
+    </section>
+
+    <!-- TOPIC 4: Database Fundamentals -->
+    <section class="topic-section" id="topic-4">
+      <div class="topic-header">
+        <div class="topic-header-top">
+          <span class="stamp">04 · Storage &amp; Data</span>
+          <span class="stamp stamp--yellow" id="badge-topic-4">Quiz: 0 / 2</span>
+        </div>
+        <h2 class="misregister">Database Fundamentals: SQL vs. NoSQL, Indexing &amp; ACID</h2>
+      </div>
+
+      <div class="topic-body-grid">
+        <div class="analogy-card">
+          <div class="eli10-box">
+            <div class="eli10-label">Like You Are 10: Neat Spreadsheets, Shoeboxes &amp; Bookmarks</div>
+            <p>
+              <strong>SQL (Relational)</strong> is a super neat school spreadsheet where every student card has the exact same columns and links cleanly to class tables. <strong>NoSQL</strong> is a shelf of labeled shoeboxes (documents or key-value pairs) where each box can hold different-shaped items and scale out fast.
+            </p>
+            <p>
+              <strong>Indexing</strong> is the <em>Index at the back of an encyclopedia</em>: instead of reading 1,000 pages to find "Volcano", you flip to the index and jump straight to page 742!
+            </p>
+            <p>
+              <strong>ACID</strong> is a bank vault promise: <strong>A</strong>tomic (all-or-nothing), <strong>C</strong>onsistent (rules stay true), <strong>I</strong>solated (two transfers don't tangle), <strong>D</strong>urable (saved even if power fails).
+            </p>
+          </div>
+          <div class="ink-block ink-block--blue">
+            <h3 class="subhead">Core Database Trade-Offs</h3>
+            <ul class="takeaway-list">
+              <li><strong>Default to SQL</strong> when you need strict rules, complex joins, or money-safe transactions.</li>
+              <li><strong>Pick NoSQL</strong> (key-value, document, wide-column) for massive write throughput or flexible shapes.</li>
+              <li><strong>Index trade-off:</strong> Reads speed up dramatically, while writes take slightly longer because the index must be updated too.</li>
+            </ul>
+          </div>
+        </div>
+
+        <div class="ink-block diagram-card">
+          <div class="diagram-head">
+            <span class="mono-label">Interactive Diagram · Storage &amp; Lookup</span>
+            <div class="diagram-controls">
+              <button type="button" class="btn btn--secondary btn--active" id="t4-btn-sql" onclick="setTopic4Mode('sql')">SQL vs. NoSQL</button>
+              <button type="button" class="btn btn--secondary" id="t4-btn-index" onclick="setTopic4Mode('index')">Full Scan vs. Index</button>
+              <button type="button" class="btn btn--secondary" id="t4-btn-acid" onclick="setTopic4Mode('acid')">ACID Promise</button>
+            </div>
+          </div>
+          <div class="diagram-stage">
+            <svg id="svg-topic-4" viewBox="0 0 460 220" aria-label="Database fundamentals diagram"></svg>
+          </div>
+          <div class="diagram-caption" id="caption-topic-4">
+            SQL enforces matching rows &amp; links via IDs; NoSQL stores self-contained flexible folders.
+          </div>
+        </div>
+      </div>
+
+      <div class="quiz-block" id="quiz-topic-4"></div>
+    </section>
+
+    <!-- TOPIC 5: Load Balancers -->
+    <section class="topic-section" id="topic-5">
+      <div class="topic-header">
+        <div class="topic-header-top">
+          <span class="stamp">05 · Traffic Routing</span>
+          <span class="stamp stamp--yellow" id="badge-topic-5">Quiz: 0 / 2</span>
+        </div>
+        <h2 class="misregister">Load Balancers</h2>
+      </div>
+
+      <div class="topic-body-grid">
+        <div class="analogy-card">
+          <div class="eli10-box">
+            <div class="eli10-label">Like You Are 10: The Grocery Checkout Greeter</div>
+            <p>
+              Imagine a busy grocery store with 3 checkout lanes. Without a helper, 20 people pile into Lane 1 while Lanes 2 and 3 sit empty.
+            </p>
+            <p>
+              A <span class="highlight-ink">Load Balancer</span> stands at the front, handing out shoppers evenly: one to Lane 1, next to Lane 2, next to Lane 3. And if Cashier 2's register freezes, the greeter stops sending anyone there until it's fixed!
+            </p>
+          </div>
+          <div class="ink-block">
+            <h3 class="subhead">How It Keeps Systems Healthy</h3>
+            <ul class="takeaway-list">
+              <li><strong>Algorithms:</strong> <em>Round Robin</em> (take turns), <em>Least Connections</em> (shortest line), or <em>IP Hash</em> (same user returns to same lane).</li>
+              <li><strong>Health Checks:</strong> Pings servers regularly and removes crashed ones automatically.</li>
+              <li><strong>Layer 4 vs. Layer 7:</strong> L4 routes quickly using IP/port; L7 reads the actual HTTP URL/cookies to make smarter routing choices.</li>
+            </ul>
+          </div>
+        </div>
+
+        <div class="ink-block ink-block--blue diagram-card">
+          <div class="diagram-head">
+            <span class="mono-label">Interactive Diagram · Send Requests</span>
+            <div class="diagram-controls">
+              <button type="button" class="btn btn--primary" onclick="sendLoadBalancerReq()">Send Request</button>
+              <button type="button" class="btn btn--secondary" id="t5-btn-toggle-s2" onclick="toggleServer2Health()">Break Server 2</button>
+            </div>
+          </div>
+          <div class="diagram-stage">
+            <svg id="svg-topic-5" viewBox="0 0 460 220" aria-label="Load balancer interactive simulation"></svg>
+          </div>
+          <div class="diagram-caption" id="caption-topic-5">
+            Click "Send Request" to watch Round Robin share the load. Try breaking Server 2 to test automatic health checks!
+          </div>
+        </div>
+      </div>
+
+      <div class="quiz-block" id="quiz-topic-5"></div>
+    </section>
+
+    <!-- TOPIC 6: Caching Strategies & CDNs -->
+    <section class="topic-section" id="topic-6">
+      <div class="topic-header">
+        <div class="topic-header-top">
+          <span class="stamp">06 · Speed &amp; Edge</span>
+          <span class="stamp stamp--yellow" id="badge-topic-6">Quiz: 0 / 2</span>
+        </div>
+        <h2 class="misregister">Caching Strategies &amp; CDNs</h2>
+      </div>
+
+      <div class="topic-body-grid">
+        <div class="analogy-card">
+          <div class="eli10-box">
+            <div class="eli10-label">Like You Are 10: Pencils on Your Desk &amp; Corner Stores</div>
+            <p>
+              Walking down to the basement storage room (<strong>Database</strong>) every time you need a pencil wastes time. Putting your 5 favorite pencils in a cup right on your desk is a <span class="highlight-ink">Cache</span> (fast RAM memory).
+            </p>
+            <p>
+              A <strong>CDN</strong> (Content Delivery Network) is like putting copies of popular posters in neighborhood corner stores all around the world, so people pick them up locally instead of ordering from a distant factory!
+            </p>
+          </div>
+          <div class="ink-block">
+            <h3 class="subhead">Common Update Patterns</h3>
+            <ul class="takeaway-list">
+              <li><strong>Cache-Aside:</strong> Check cache first. On a <em>miss</em>, read the DB and save a copy to cache.</li>
+              <li><strong>Write-Through:</strong> Update cache and DB together — always fresh, slightly slower writes.</li>
+              <li><strong>Write-Back (Behind):</strong> Write to cache fast and sync to DB later — super fast, but risks data loss if cache crashes first.</li>
+              <li><strong>Eviction (LRU):</strong> When the desk cup gets full, toss the item unused for the longest time (Least Recently Used) and set TTL expiration timers.</li>
+            </ul>
+          </div>
+        </div>
+
+        <div class="ink-block ink-block--yellow diagram-card">
+          <div class="diagram-head">
+            <span class="mono-label">Interactive Diagram · Cache-Aside &amp; CDN</span>
+            <div class="diagram-controls">
+              <button type="button" class="btn btn--primary" id="t6-btn-fetch" onclick="triggerCacheFlow()">Fetch Item</button>
+              <button type="button" class="btn btn--secondary" onclick="resetCacheFlow()">Clear Cache</button>
+            </div>
+          </div>
+          <div class="diagram-stage">
+            <svg id="svg-topic-6" viewBox="0 0 460 220" aria-label="Caching and CDN diagram"></svg>
+          </div>
+          <div class="diagram-caption" id="caption-topic-6">
+            Cache is currently empty. Click "Fetch Item" once for a Cache Miss (DB trip), then click again for a fast Cache Hit!
+          </div>
+        </div>
+      </div>
+
+      <div class="quiz-block" id="quiz-topic-6"></div>
+    </section>
+
+    <!-- TOPIC 7: Message Queues & Async Processing -->
+    <section class="topic-section" id="topic-7">
+      <div class="topic-header">
+        <div class="topic-header-top">
+          <span class="stamp">07 · Async Workflows</span>
+          <span class="stamp stamp--yellow" id="badge-topic-7">Quiz: 0 / 2</span>
+        </div>
+        <h2 class="misregister">Message Queues &amp; Async Processing</h2>
+      </div>
+
+      <div class="topic-body-grid">
+        <div class="analogy-card">
+          <div class="eli10-box">
+            <div class="eli10-label">Like You Are 10: The Bakery Order Ticket Rail</div>
+            <p>
+              Imagine ordering a custom birthday cake. If the cashier locked the front door until your cake finished baking, the whole store would freeze!
+            </p>
+            <p>
+              Instead, the cashier gives you a receipt ("Order #42 received!"), clips the ticket onto a <span class="highlight-ink">Message Queue</span> rail, and bakers (<strong>Workers</strong>) grab tickets one by one in the back room.
+            </p>
+          </div>
+          <div class="ink-block ink-block--blue">
+            <h3 class="subhead">Why Async Matters</h3>
+            <ul class="takeaway-list">
+              <li><strong>Decoupling &amp; Spike Smoothing:</strong> A queue absorbs sudden bursts of requests so background workers don't crash.</li>
+              <li><strong>Backpressure:</strong> If the ticket rail hits max capacity, the front counter returns "Busy, try later" (HTTP 503) to protect memory.</li>
+              <li><strong>Delivery &amp; Idempotency:</strong> Queues guarantee <em>at-least-once</em> delivery, so workers use unique <strong>idempotency keys</strong> so retries never bake the same cake twice.</li>
+            </ul>
+          </div>
+        </div>
+
+        <div class="ink-block diagram-card">
+          <div class="diagram-head">
+            <span class="mono-label">Interactive Diagram · Bounded Queue</span>
+            <div class="diagram-controls">
+              <button type="button" class="btn btn--primary" onclick="enqueueJob()">Add Job</button>
+              <button type="button" class="btn btn--secondary" onclick="processQueueJob()">Worker Completes 1</button>
+            </div>
+          </div>
+          <div class="diagram-stage">
+            <svg id="svg-topic-7" viewBox="0 0 460 220" aria-label="Message queue and worker diagram"></svg>
+          </div>
+          <div class="diagram-caption" id="caption-topic-7">
+            Add jobs fast to see the queue buffer bursts. Fill all 5 slots to see Backpressure reject overflow!
+          </div>
+        </div>
+      </div>
+
+      <div class="quiz-block" id="quiz-topic-7"></div>
+    </section>
+
+    <!-- TOPIC 8: Replication & Sharding -->
+    <section class="topic-section" id="topic-8">
+      <div class="topic-header">
+        <div class="topic-header-top">
+          <span class="stamp">08 · Scaling Data</span>
+          <span class="stamp stamp--yellow" id="badge-topic-8">Quiz: 0 / 2</span>
+        </div>
+        <h2 class="misregister">Replication &amp; Sharding</h2>
+      </div>
+
+      <div class="topic-body-grid">
+        <div class="analogy-card">
+          <div class="eli10-box">
+            <div class="eli10-label">Like You Are 10: Photocopies vs. A–M / N–Z Binders</div>
+            <p>
+              <strong>Replication</strong> is making <strong>3 identical photocopies</strong> of a popular comic book: 3 friends can read at once, and if one copy gets soaked in rain, the others survive.
+            </p>
+            <p>
+              <strong>Sharding</strong> is what you do when a giant encyclopedia gets too heavy for one backpack: you split it into <strong>Volume A–M</strong> and <strong>Volume N–Z</strong> across separate lockers!
+            </p>
+          </div>
+          <div class="ink-block">
+            <h3 class="subhead">Comparing the Two</h3>
+            <ul class="takeaway-list">
+              <li><strong>Leader-Follower Replication:</strong> Writes go to the Leader, which copies them to Followers for reads and backups. Watch out for <em>replication lag</em>!</li>
+              <li><strong>Sharding (Partitioning):</strong> Each shard holds only a slice of rows, scaling storage and writes horizontally.</li>
+              <li><strong>Sharding pitfalls:</strong> Joining rows across shards is slow, and a skewed key (like everyone sharing one prefix) creates a <em>hot shard</em>.</li>
+            </ul>
+          </div>
+        </div>
+
+        <div class="ink-block ink-block--blue diagram-card">
+          <div class="diagram-head">
+            <span class="mono-label">Interactive Diagram · Copy vs. Split</span>
+            <div class="diagram-controls">
+              <button type="button" class="btn btn--secondary btn--active" id="t8-btn-rep" onclick="setTopic8Mode('replication')">Replication (Copies)</button>
+              <button type="button" class="btn btn--secondary" id="t8-btn-shard" onclick="setTopic8Mode('sharding')">Sharding (Slices)</button>
+            </div>
+          </div>
+          <div class="diagram-stage">
+            <svg id="svg-topic-8" viewBox="0 0 460 220" aria-label="Replication versus sharding diagram"></svg>
+          </div>
+          <div class="diagram-caption" id="caption-topic-8">
+            Replication: Leader handles writes and copies them to Followers so many readers can read simultaneously.
+          </div>
+        </div>
+      </div>
+
+      <div class="quiz-block" id="quiz-topic-8"></div>
+    </section>
+
+    <!-- TOPIC 9: Consistent Hashing -->
+    <section class="topic-section" id="topic-9">
+      <div class="topic-header">
+        <div class="topic-header-top">
+          <span class="stamp">09 · Smart Distribution</span>
+          <span class="stamp stamp--yellow" id="badge-topic-9">Quiz: 0 / 2</span>
+        </div>
+        <h2 class="misregister">Consistent Hashing</h2>
+      </div>
+
+      <div class="topic-body-grid">
+        <div class="analogy-card">
+          <div class="eli10-box">
+            <div class="eli10-label">Like You Are 10: The Clock-Face Seating Chart</div>
+            <p>
+              Suppose 12 kids sit at 3 tables using <code>ID mod 3</code>. If Table 3 leaves and you switch to <code>mod 2</code>, almost <em>every single kid</em> gets forced out of their seat!
+            </p>
+            <p>
+              With <span class="highlight-ink">Consistent Hashing</span>, everyone sits around a giant <strong>clock circle</strong>. Each piece of data walks clockwise to the first server it meets. If one server joins or leaves, <strong>only its tiny slice of neighbors moves</strong> — everyone else stays put!
+            </p>
+          </div>
+          <div class="ink-block">
+            <h3 class="subhead">Why Distributed Caches &amp; Shards Need It</h3>
+            <ul class="takeaway-list">
+              <li><strong>Minimal disruption:</strong> Adding or losing a node only moves roughly <code>1 / N</code> of the keys instead of reshuffling everything.</li>
+              <li><strong>Virtual Nodes:</strong> Giving each physical server multiple spots around the clock avoids lopsided slices and smooths out load.</li>
+            </ul>
+          </div>
+        </div>
+
+        <div class="ink-block ink-block--yellow diagram-card">
+          <div class="diagram-head">
+            <span class="mono-label">Interactive Diagram · Hash Ring</span>
+            <div class="diagram-controls">
+              <button type="button" class="btn btn--primary" id="t9-btn-toggle" onclick="toggleRingNode()">Remove Server C</button>
+            </div>
+          </div>
+          <div class="diagram-stage">
+            <svg id="svg-topic-9" viewBox="0 0 460 220" aria-label="Consistent hashing ring diagram"></svg>
+          </div>
+          <div class="diagram-caption" id="caption-topic-9">
+            All keys walk clockwise to the next server. Click "Remove Server C" to see only C's keys move to A!
+          </div>
+        </div>
+      </div>
+
+      <div class="quiz-block" id="quiz-topic-9"></div>
+    </section>
+
+    <!-- TOPIC 10: Rate Limiting -->
+    <section class="topic-section" id="topic-10">
+      <div class="topic-header">
+        <div class="topic-header-top">
+          <span class="stamp">10 · Protection &amp; Fairness</span>
+          <span class="stamp stamp--yellow" id="badge-topic-10">Quiz: 0 / 2</span>
+        </div>
+        <h2 class="misregister">Rate Limiting</h2>
+      </div>
+
+      <div class="topic-body-grid">
+        <div class="analogy-card">
+          <div class="eli10-box">
+            <div class="eli10-label">Like You Are 10: The Arcade Token Bucket</div>
+            <p>
+              Even at the coolest arcade, you can't let one person hog a game by pressing Start 1,000 times per second.
+            </p>
+            <p>
+              A <span class="highlight-ink">Rate Limiter</span> gives each visitor a small <strong>Token Bucket</strong> (say, 5 tokens max, refilling slowly). Each request spends 1 token. When your bucket hits zero, the bouncer politely answers <strong>HTTP 429 (Too Many Requests)</strong> until a new token drops in!
+            </p>
+          </div>
+          <div class="ink-block ink-block--blue">
+            <h3 class="subhead">Classic Algorithms</h3>
+            <ul class="takeaway-list">
+              <li><strong>Token Bucket:</strong> Allows short bursts up to bucket capacity, refills steadily. Simple and popular.</li>
+              <li><strong>Leaky Bucket:</strong> Requests drain out of a queue at one steady drip rate — smooths spiky traffic.</li>
+              <li><strong>Fixed Window Counter:</strong> Easy minute counters, but vulnerable to a 2x burst right across the minute boundary.</li>
+              <li><strong>Sliding Window Counter:</strong> Blends current and previous window counts using tiny memory with no boundary spike.</li>
+            </ul>
+          </div>
+        </div>
+
+        <div class="ink-block diagram-card">
+          <div class="diagram-head">
+            <span class="mono-label">Interactive Diagram · Token Bucket (Max 5)</span>
+            <div class="diagram-controls">
+              <button type="button" class="btn btn--primary" onclick="sendRateLimitedReq()">Send Request (-1)</button>
+              <button type="button" class="btn btn--secondary" onclick="refillBucketToken()">Refill (+2)</button>
+            </div>
+          </div>
+          <div class="diagram-stage">
+            <svg id="svg-topic-10" viewBox="0 0 460 220" aria-label="Token bucket rate limiter diagram"></svg>
+          </div>
+          <div class="diagram-caption" id="caption-topic-10">
+            5 tokens ready. Click "Send Request" rapidly to empty the bucket and trigger HTTP 429!
+          </div>
+        </div>
+      </div>
+
+      <div class="quiz-block" id="quiz-topic-10"></div>
+    </section>
+
+    <!-- TOPIC 11: CAP Theorem & Consistency Models -->
+    <section class="topic-section" id="topic-11">
+      <div class="topic-header">
+        <div class="topic-header-top">
+          <span class="stamp">11 · Distributed Truth</span>
+          <span class="stamp stamp--yellow" id="badge-topic-11">Quiz: 0 / 2</span>
+        </div>
+        <h2 class="misregister">CAP Theorem &amp; Consistency Models</h2>
+      </div>
+
+      <div class="topic-body-grid">
+        <div class="analogy-card">
+          <div class="eli10-box">
+            <div class="eli10-label">Like You Are 10: Two Ice-Cream Stands &amp; A Broken Walkie-Talkie</div>
+            <p>
+              Suppose you and your friend run two identical ice-cream stands on opposite sides of a river, sharing one total count by walkie-talkie. Suddenly the walkie-talkie dies (<span class="highlight-ink">Network Partition</span>). A customer asks how many cones are left. You must pick:
+            </p>
+            <p>
+              <strong>CP (Consistency):</strong> Close the window until the walkie-talkie reconnects, so nobody ever gets a wrong number.<br>
+              <strong>AP (Availability):</strong> Keep serving with your best guess — both notebooks catch up later (<strong>Eventual Consistency</strong>).
+            </p>
+          </div>
+          <div class="ink-block">
+            <h3 class="subhead">The Consistency Spectrum</h3>
+            <ul class="takeaway-list">
+              <li><strong>P is mandatory:</strong> Real networks drop cables and packets, so distributed systems choose <strong>C vs. A</strong> when partitioned (and latency vs. consistency the rest of the time — <em>PACELC</em>).</li>
+              <li><strong>Strong Consistency:</strong> Every read sees the newest write right away (great for bank balances &amp; inventory).</li>
+              <li><strong>Eventual Consistency:</strong> Copies sync asynchronously within milliseconds (great for view counts &amp; profiles).</li>
+              <li><strong>Weak Consistency:</strong> Best-effort speed with no sync promise (great for live voice/video chat).</li>
+            </ul>
+          </div>
+        </div>
+
+        <div class="ink-block ink-block--blue diagram-card">
+          <div class="diagram-head">
+            <span class="mono-label">Interactive Diagram · Cut the Link</span>
+            <div class="diagram-controls">
+              <button type="button" class="btn btn--secondary btn--active" id="t11-btn-healthy" onclick="setTopic11Mode('healthy')">Healthy Sync</button>
+              <button type="button" class="btn btn--secondary" id="t11-btn-cp" onclick="setTopic11Mode('cp')">Partition: CP</button>
+              <button type="button" class="btn btn--secondary" id="t11-btn-ap" onclick="setTopic11Mode('ap')">Partition: AP</button>
+            </div>
+          </div>
+          <div class="diagram-stage">
+            <svg id="svg-topic-11" viewBox="0 0 460 220" aria-label="CAP theorem partition diagram"></svg>
+          </div>
+          <div class="diagram-caption" id="caption-topic-11">
+            Link healthy: Node A writes "Cones = 4" and syncs immediately to Node B. Cut the link to compare CP vs. AP!
+          </div>
+        </div>
+      </div>
+
+      <div class="quiz-block" id="quiz-topic-11"></div>
+    </section>
+
+    <!-- Quick Reference Pocket Table -->
+    <section class="topic-section" aria-label="Pocket numbers and trade-off reference">
+      <div class="topic-header">
+        <span class="stamp">Pocket Reference · Numbers &amp; Trade-Offs</span>
+        <h2 class="misregister">Handy Reference Numbers</h2>
+      </div>
+
+      <div class="ink-block">
+        <div class="ref-table-wrap">
+          <table class="riso-table">
+            <thead>
+              <tr>
+                <th>Operation or Metric</th>
+                <th>Everyday Comparison</th>
+                <th class="num">Approximate Value</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr class="row-highlight">
+                <td>Main Memory (RAM) Read</td>
+                <td>Grabbing a pencil right on your desk</td>
+                <td class="num">~100 ns</td>
+              </tr>
+              <tr>
+                <td>SSD Random Read</td>
+                <td>Opening a nearby locker in the hallway</td>
+                <td class="num">~100–150 µs</td>
+              </tr>
+              <tr>
+                <td>Same-Datacenter Network Hop</td>
+                <td>Passing a note across the classroom</td>
+                <td class="num">~0.5 ms</td>
+              </tr>
+              <tr>
+                <td>Cross-Continent Network Trip</td>
+                <td>Mailing a letter across the ocean</td>
+                <td class="num">~100–150 ms</td>
+              </tr>
+              <tr>
+                <td>Seconds in One Day</td>
+                <td>Quick math shortcut (~10⁵ s)</td>
+                <td class="num">86,400 s</td>
+              </tr>
+              <tr>
+                <td>80 / 20 Cache Rule</td>
+                <td>Top 20% hot items serve ~80% of reads</td>
+                <td class="num">80% hits</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <footer class="footer-note">
+      <div>
+        <strong>Sources &amp; Further Reading (Plain Reference):</strong> Core concepts, latency orders of magnitude, and trade-offs synthesized from <em>The System Design Primer</em> (Donne Martin), <em>Designing Data-Intensive Applications</em> (Martin Kleppmann &amp; Chris Riccomini), <em>DesignRounds System Design Handbook</em>, <em>Hello Interview: System Design in a Hurry</em>, and the <em>Ralpberry-Labs System Design Roadmap</em>.
+      </div>
+      <div>
+        Part 1 Foundational Basics &amp; Core Building Blocks · Built as a single-page self-study reference.
+      </div>
+    </footer>
+  </div>
+
+  <api-shim></api-shim>
+
+  <script>
+    const QUIZ_DATA = {
+      1: [
+        {
+          id: `q1_1`,
+          question: `Your app opens in 0.2 seconds when you test it alone, but freezes for 12 seconds when 5,000 students log in together. What kind of problem is this?`,
+          options: [
+            `A scalability problem`,
+            `A single-user performance bug`,
+            `A DNS spelling mistake`
+          ],
+          correct: 0,
+          explanation: `Just like one lemonade pitcher working great for one customer but stalling at recess, fast-for-one yet slow-for-a-crowd means a scalability problem.`
+        },
+        {
+          id: `q1_2`,
+          question: `What is the main advantage of horizontal scaling (adding more machines) over vertical scaling (buying one giant machine)?`,
+          options: [
+            `It requires zero coordination between computers`,
+            `You can keep adding machines past the size limit of a single computer`,
+            `It automatically deletes unused data`
+          ],
+          correct: 1,
+          explanation: `Even the biggest superhero computer eventually hits a hardware ceiling, whereas horizontal scaling lets you keep adding regular machines side by side.`
+        }
+      ],
+      2: [
+        {
+          id: `q2_1`,
+          question: `A server answers each single photo request in 80 ms, and handles 2,000 requests per second overall. Which number describes latency?`,
+          options: [
+            `2,000 requests per second`,
+            `80 ms per request`,
+            `Both numbers combined`
+          ],
+          correct: 1,
+          explanation: `Latency measures the travel time for one item (80 ms), while throughput counts how many items finish each second (2,000/s).`
+        },
+        {
+          id: `q2_2`,
+          question: `Why is reading data from local RAM (~100 ns) vastly lower latency than fetching it from a server across the ocean (~150 ms)?`,
+          options: [
+            `RAM avoids slow physical disk seeks and long-distance network travel`,
+            `RAM uses UDP instead of HTTP`,
+            `Cross-ocean cables compress every byte twice`
+          ],
+          correct: 0,
+          explanation: `Fetching locally from RAM is over a million times faster because the bits never leave the motherboard or wait on fiber-optic round trips.`
+        }
+      ],
+      3: [
+        {
+          id: `q3_1`,
+          question: `You are building a live voice call where arriving fast matters more than re-sending one tiny dropped audio blip. Which protocol fits best?`,
+          options: [
+            `TCP`,
+            `UDP`,
+            `DNS`
+          ],
+          correct: 1,
+          explanation: `UDP skips acknowledgments and retries so live audio and video keep flowing in real time without pausing for old packets.`
+        },
+        {
+          id: `q3_2`,
+          question: `Which API style keeps a persistent two-way connection open so the server can push instant messages without the browser asking repeatedly?`,
+          options: [
+            `WebSockets`,
+            `Static REST polling`,
+            `DNS lookup`
+          ],
+          correct: 0,
+          explanation: `WebSockets act like an open walkie-talkie channel, letting both client and server send updates the instant they happen.`
+        }
+      ],
+      4: [
+        {
+          id: `q4_1`,
+          question: `When transferring $10 between two accounts, the system must either finish BOTH steps or undo BOTH if power fails. Which ACID letter guarantees all-or-nothing?`,
+          options: [
+            `Atomicity`,
+            `Isolation`,
+            `Durability`
+          ],
+          correct: 0,
+          explanation: `Atomicity treats the whole transfer as one indivisible unit — either every step succeeds, or nothing changes at all.`
+        },
+        {
+          id: `q4_2`,
+          question: `What is the main trade-off of adding extra database indexes to speed up searches?`,
+          options: [
+            `Reads become slower`,
+            `Writes become slightly slower because every index must be updated too`,
+            `SQL tables turn into NoSQL shoeboxes`
+          ],
+          correct: 1,
+          explanation: `Like updating the index pages at the back of a book whenever you add a new chapter, indexes make lookups fast at the cost of extra write work.`
+        }
+      ],
+      5: [
+        {
+          id: `q5_1`,
+          question: `What does a load balancer do when a backend server stops answering its health checks?`,
+          options: [
+            `It keeps sending half the traffic anyway`,
+            `It stops sending traffic to that broken server until it recovers`,
+            `It deletes the database`
+          ],
+          correct: 1,
+          explanation: `Health checks let the traffic cop quietly close the broken checkout lane so users never hit dead servers.`
+        },
+        {
+          id: `q5_2`,
+          question: `What extra power does a Layer 7 load balancer have compared to Layer 4?`,
+          options: [
+            `It can inspect HTTP paths, headers, and cookies to route smartly`,
+            `It only looks at raw IP addresses and ports`,
+            `It replaces the need for DNS`
+          ],
+          correct: 0,
+          explanation: `L7 understands application messages (like routing /images vs /api), whereas L4 only forwards packets by IP and port.`
+        }
+      ],
+      6: [
+        {
+          id: `q6_1`,
+          question: `In a write-back (write-behind) cache, the app writes to the cache and waits to update the database later. What is the biggest danger?`,
+          options: [
+            `Reads become too fast`,
+            `New data can be lost if the cache crashes before saving to the database`,
+            `The CDN stops serving images`
+          ],
+          correct: 1,
+          explanation: `Jotting notes only on your desk is super speedy, but if the desk gets wiped before you file them in the pantry, those updates vanish.`
+        },
+        {
+          id: `q6_2`,
+          question: `How does a CDN speed up images and videos for visitors far away from your main datacenter?`,
+          options: [
+            `By storing cached copies on edge servers close to users around the world`,
+            `By turning videos into SQL rows`,
+            `By disabling encryption`
+          ],
+          correct: 0,
+          explanation: `Putting copies in neighborhood corner stores slashes round-trip distance so media loads in milliseconds.`
+        }
+      ],
+      7: [
+        {
+          id: `q7_1`,
+          question: `Why put a message queue in front of slow background chores like generating big PDF reports?`,
+          options: [
+            `So the user gets an instant acknowledgment while workers process the heavy work asynchronously`,
+            `So every user waits with a frozen screen`,
+            `To skip storing data permanently`
+          ],
+          correct: 0,
+          explanation: `The order-ticket rail lets the front counter stay snappy even when big jobs take seconds or minutes in the back room.`
+        },
+        {
+          id: `q7_2`,
+          question: `If a queue delivers a job twice after a network hiccup, what makes sure the worker doesn't perform the action twice?`,
+          options: [
+            `An idempotency key`,
+            `Round-robin load balancing`,
+            `Turning off health checks`
+          ],
+          correct: 0,
+          explanation: `An idempotency key stamps each request with a unique ID so repeated attempts produce the exact same single result.`
+        }
+      ],
+      8: [
+        {
+          id: `q8_1`,
+          question: `Your single database is running out of hard-drive space and write speed. Which approach splits rows across separate machines?`,
+          options: [
+            `Sharding (horizontal partitioning)`,
+            `Read-only replication`,
+            `Client-side caching`
+          ],
+          correct: 0,
+          explanation: `Replication copies the whole book (helping reads), while sharding splits the book into smaller A–M and N–Z binders across machines.`
+        },
+        {
+          id: `q8_2`,
+          question: `Right after saving a change to the Leader database, you read from an async Follower and still see old text. Why?`,
+          options: [
+            `Replication lag — the copy hasn't caught up yet`,
+            `The load balancer broke`,
+            `ACID atomicity failed`
+          ],
+          correct: 0,
+          explanation: `Async followers take a moment to photocopy new writes from the leader, causing brief replication lag.`
+        }
+      ],
+      9: [
+        {
+          id: `q9_1`,
+          question: `Why does naive modulo hashing (key % N) cause chaos when you add a 4th cache server?`,
+          options: [
+            `Changing N changes the remainder for almost every key, causing mass cache misses`,
+            `Modulo math doesn't work on even numbers`,
+            `Servers stop responding to HTTP`
+          ],
+          correct: 0,
+          explanation: `Changing from mod 3 to mod 4 reassigns most keys at once, flooding the database with misses.`
+        },
+        {
+          id: `q9_2`,
+          question: `What do virtual nodes fix on a consistent hashing ring?`,
+          options: [
+            `Uneven data slices and hot spots when only a few servers exist`,
+            `Slow DNS lookups`,
+            `Lost TCP packets`
+          ],
+          correct: 0,
+          explanation: `Giving each real server multiple spots around the clock ensures every server owns a fair share of the ring.`
+        }
+      ],
+      10: [
+        {
+          id: `q10_1`,
+          question: `Which HTTP status code politely tells a client they sent too many requests too fast?`,
+          options: [
+            `200 OK`,
+            `429 Too Many Requests`,
+            `404 Not Found`
+          ],
+          correct: 1,
+          explanation: `HTTP 429 signals rate limiting, letting well-behaved clients know they should slow down and retry later.`
+        },
+        {
+          id: `q10_2`,
+          question: `What weakness does a simple Fixed Window Counter (e.g., 5/min) have near clock boundaries?`,
+          options: [
+            `A user can send 5 requests at :59s and 5 more at :01s, sneaking 2x traffic in two seconds`,
+            `It requires infinite RAM`,
+            `It blocks every request permanently`
+          ],
+          correct: 0,
+          explanation: `Boundary bursts let double the allowed rate slip through across the edge of two adjacent windows.`
+        }
+      ],
+      11: [
+        {
+          id: `q11_1`,
+          question: `In real distributed systems across networks, why is Partition Tolerance (P) non-negotiable?`,
+          options: [
+            `Network cables, switches, and packets can always fail or drop messages`,
+            `Because P stands for Performance`,
+            `Databases cannot run without 100 servers`
+          ],
+          correct: 0,
+          explanation: `Real networks always experience occasional splits or delays, so systems must decide whether to favor Consistency (CP) or Availability (AP) when that happens.`
+        },
+        {
+          id: `q11_2`,
+          question: `Which scenario strongly needs CP (Consistency) rather than AP (Availability) during a network split?`,
+          options: [
+            `Counting likes on a viral meme`,
+            `Checking a bank balance or reserving the last concert seat`,
+            `Showing a weather forecast`
+          ],
+          correct: 1,
+          explanation: `For balances or limited seats, returning stale data risks double-spending or double-booking, so staying consistent is essential.`
+        }
+      ]
+    };
+
+    const APP_STATE = {
+      answers: {},
+      t1Mode: `single`,
+      t2Mode: `sports`,
+      t3Mode: `dns`,
+      t4Mode: `sql`,
+      lbCounts: [0, 0, 0],
+      lbNextIdx: 0,
+      s2Alive: true,
+      cacheWarm: false,
+      cacheStepLabel: `idle`,
+      queueJobs: 1,
+      queueRejected: false,
+      t8Mode: `replication`,
+      ringHasC: true,
+      bucketTokens: 5,
+      bucketStatus: `ok`,
+      t11Mode: `healthy`
+    };
+
+    function savePersistedState() {
+      const payload = {
+        answers: APP_STATE.answers
+      };
+      if (window.notebookAppApi && typeof window.notebookAppApi.setAppState === `function`) {
+        window.notebookAppApi.setAppState(payload).catch(function() {});
+      }
+    }
+
+    function renderAllQuizzes() {
+      const letters = [`A`, `B`, `C`];
+      for (let topicId = 1; topicId <= 11; topicId++) {
+        const container = document.getElementById(`quiz-topic-` + topicId);
+        if (!container) continue;
+        const questions = QUIZ_DATA[topicId];
+        const padId = topicId < 10 ? `0` + topicId : String(topicId);
+        let html = `<div class="mono-label">Quick Knowledge Check · Topic ${padId}</div><div class="quiz-grid">`;
+
+        questions.forEach(function(q, qIdx) {
+          const savedChoice = APP_STATE.answers[q.id];
+          const isAnswered = typeof savedChoice === `number`;
+          const isCorrect = isAnswered && savedChoice === q.correct;
+
+          html += `<div class="quiz-question-card" id="card-${q.id}">`;
+          html += `<div class="quiz-q-title">${qIdx + 1}. ${q.question}</div>`;
+          html += `<div class="quiz-options">`;
+
+          q.options.forEach(function(optText, optIdx) {
+            let cls = `quiz-option`;
+            if (isAnswered) {
+              if (optIdx === q.correct) cls += ` quiz-option--correct`;
+              else if (optIdx === savedChoice) cls += ` quiz-option--wrong`;
+            }
+            html += `<button type="button" class="${cls}" ${isAnswered ? `disabled` : ``} onclick="answerQuiz(${topicId}, '${q.id}', ${optIdx})">`;
+            html += `<span class="quiz-option-letter">${letters[optIdx]}</span>`;
+            html += `<span>${optText}</span>`;
+            html += `</button>`;
+          });
+
+          html += `</div>`;
+          if (isAnswered) {
+            const fbClass = isCorrect ? `quiz-feedback quiz-feedback--visible quiz-feedback--correct` : `quiz-feedback quiz-feedback--visible quiz-feedback--wrong`;
+            const prefix = isCorrect ? `Correct — ` : `Not quite — `;
+            html += `<div class="${fbClass}">${prefix}${q.explanation}</div>`;
+          } else {
+            html += `<div class="quiz-feedback" id="fb-${q.id}"></div>`;
+          }
+          html += `</div>`;
+        });
+
+        html += `</div>`;
+        container.innerHTML = html;
+      }
+      updateScoreSummary();
+    }
+
+    function answerQuiz(topicId, qId, optionIdx) {
+      if (typeof APP_STATE.answers[qId] === `number`) return;
+      APP_STATE.answers[qId] = optionIdx;
+      renderAllQuizzes();
+      savePersistedState();
+    }
+
+    function updateScoreSummary() {
+      let totalCorrect = 0;
+      let totalAnswered = 0;
+      let topicsMastered = 0;
+
+      for (let topicId = 1; topicId <= 11; topicId++) {
+        const qs = QUIZ_DATA[topicId];
+        let topicCorrect = 0;
+        qs.forEach(function(q) {
+          const ans = APP_STATE.answers[q.id];
+          if (typeof ans === `number`) {
+            totalAnswered++;
+            if (ans === q.correct) {
+              totalCorrect++;
+              topicCorrect++;
+            }
+          }
+        });
+        if (topicCorrect === qs.length) topicsMastered++;
+
+        const badge = document.getElementById(`badge-topic-` + topicId);
+        if (badge) {
+          badge.textContent = `Quiz: ${topicCorrect} / ${qs.length}`;
+          if (topicCorrect === qs.length) {
+            badge.className = `stamp stamp--done`;
+          } else {
+            badge.className = `stamp stamp--yellow`;
+          }
+        }
+
+        const tocStat = document.getElementById(`toc-status-` + topicId);
+        if (tocStat) {
+          tocStat.textContent = `${topicCorrect}/${qs.length}`;
+          if (topicCorrect === qs.length) {
+            tocStat.classList.add(`toc-status--complete`);
+          } else {
+            tocStat.classList.remove(`toc-status--complete`);
+          }
+        }
+      }
+
+      const scoreEl = document.getElementById(`score-display`);
+      if (scoreEl) scoreEl.textContent = `${totalCorrect} / 22`;
+
+      const masteredEl = document.getElementById(`topics-mastered-label`);
+      if (masteredEl) masteredEl.textContent = `${topicsMastered} of 11 topics mastered`;
+
+      const fillEl = document.getElementById(`progress-bar-fill`);
+      if (fillEl) {
+        const pct = Math.round((totalCorrect / 22) * 100);
+        fillEl.style.width = `${pct}%`;
+      }
+
+      const emptyHint = document.getElementById(`progress-empty-hint`);
+      if (emptyHint) {
+        if (totalAnswered === 0) {
+          emptyHint.textContent = `Answer any quiz below to save your progress automatically.`;
+        } else {
+          emptyHint.textContent = `${totalAnswered} of 22 questions answered so far.`;
+        }
+      }
+    }
+
+    function handleResetProgress(btn) {
+      if (!btn) return;
+      const msgEl = document.getElementById(`reset-status-msg`);
+      if (btn.dataset.armed !== `true`) {
+        btn.dataset.armed = `true`;
+        btn.textContent = `Click Again to Confirm`;
+        if (msgEl) msgEl.textContent = `This clears all 22 quiz answers.`;
+        return;
+      }
+      btn.dataset.armed = `false`;
+      btn.textContent = `Reset Progress`;
+      APP_STATE.answers = {};
+      renderAllQuizzes();
+      savePersistedState();
+      if (msgEl) msgEl.textContent = `Progress cleared.`;
+    }
+
+    /* Helper for button active group */
+    function setActiveButtons(ids, activeId) {
+      ids.forEach(function(id) {
+        const el = document.getElementById(id);
+        if (!el) return;
+        if (id === activeId) el.classList.add(`btn--active`);
+        else el.classList.remove(`btn--active`);
+      });
+    }
+
+    /* TOPIC 1 DIAGRAM */
+    function setTopic1Mode(mode) {
+      APP_STATE.t1Mode = mode;
+      setActiveButtons([`t1-btn-single`, `t1-btn-unscaled`, `t1-btn-scaled`], `t1-btn-` + (mode === `single` ? `single` : mode === `unscaled` ? `unscaled` : `scaled`));
+      renderTopic1Diagram();
+    }
+
+    function renderTopic1Diagram() {
+      const svg = document.getElementById(`svg-topic-1`);
+      const cap = document.getElementById(`caption-topic-1`);
+      if (!svg) return;
+
+      const m = APP_STATE.t1Mode;
+      let html = ``;
+
+      if (m === `single`) {
+        html += `<circle cx="70" cy="110" r="22" fill="var(--primary)" class="riso-overprint" />`;
+        html += `<text x="70" y="115" text-anchor="middle" fill="var(--on-primary)" font-family="var(--font-label)" font-size="11" font-weight="700">1 USER</text>`;
+        html += `<line x1="100" y1="110" x2="250" y2="110" stroke="var(--outline)" stroke-width="3" />`;
+        html += `<polygon points="250,104 264,110 250,116" fill="var(--outline)" />`;
+        html += `<rect x="275" y="75" width="130" height="70" rx="6" fill="var(--surface-container-low)" stroke="var(--outline)" stroke-width="2.5" />`;
+        html += `<text x="340" y="106" text-anchor="middle" fill="var(--on-surface)" font-family="var(--font-headline)" font-size="14" font-weight="800">SERVER 1</text>`;
+        html += `<text x="340" y="128" text-anchor="middle" fill="var(--positive)" font-family="var(--font-label)" font-size="12" font-weight="700">50 ms · FAST</text>`;
+        if (cap) cap.textContent = `1 user on 1 server = 50 ms response. Fast performance! Now click "Crowd (Unscaled)".`;
+      } else if (m === `unscaled`) {
+        for (let i = 0; i < 6; i++) {
+          const y = 40 + i * 28;
+          html += `<circle cx="55" cy="${y}" r="11" fill="var(--secondary)" class="riso-overprint" />`;
+          html += `<line x1="72" y1="${y}" x2="230" y2="110" stroke="var(--tertiary)" stroke-width="2" stroke-dasharray="4 3" />`;
+        }
+        html += `<text x="55" y="208" text-anchor="middle" fill="var(--on-surface)" font-family="var(--font-label)" font-size="11" font-weight="700">100X CROWD</text>`;
+        html += `<rect x="145" y="92" width="90" height="36" rx="4" fill="var(--primary-container)" stroke="var(--outline)" stroke-width="2" />`;
+        html += `<text x="190" y="114" text-anchor="middle" fill="var(--on-surface)" font-family="var(--font-label)" font-size="10" font-weight="700">LONG QUEUE!</text>`;
+        html += `<rect x="275" y="75" width="135" height="70" rx="6" fill="var(--error-bg)" stroke="var(--error)" stroke-width="2.5" />`;
+        html += `<text x="342" y="106" text-anchor="middle" fill="var(--error)" font-family="var(--font-headline)" font-size="14" font-weight="800">OVERLOADED</text>`;
+        html += `<text x="342" y="128" text-anchor="middle" fill="var(--error)" font-family="var(--font-label)" font-size="12" font-weight="700">12,000 ms WAIT</text>`;
+        if (cap) cap.textContent = `Same server, 100x users: requests pile up in a bottleneck queue — classic scalability failure.`;
+      } else {
+        for (let i = 0; i < 6; i++) {
+          const y = 40 + i * 28;
+          const targetY = i < 2 ? 48 : i < 4 ? 110 : 172;
+          html += `<circle cx="55" cy="${y}" r="11" fill="var(--primary)" class="riso-overprint" />`;
+          html += `<line x1="72" y1="${y}" x2="262" y2="${targetY}" stroke="var(--primary)" stroke-width="2" />`;
+        }
+        html += `<text x="55" y="208" text-anchor="middle" fill="var(--on-surface)" font-family="var(--font-label)" font-size="11" font-weight="700">100X CROWD</text>`;
+        [48, 110, 172].forEach(function(sy, idx) {
+          html += `<rect x="270" y="${sy - 24}" width="145" height="48" rx="6" fill="var(--surface-container-low)" stroke="var(--outline)" stroke-width="2" />`;
+          html += `<text x="342" y="${sy - 2}" text-anchor="middle" fill="var(--on-surface)" font-family="var(--font-headline)" font-size="12" font-weight="800">SERVER ${idx + 1}</text>`;
+          html += `<text x="342" y="${sy + 14}" text-anchor="middle" fill="var(--positive)" font-family="var(--font-label)" font-size="11" font-weight="700">55 ms · STEADY</text>`;
+        });
+        if (cap) cap.textContent = `Horizontal scaling splits the crowd across 3 servers so everyone stays fast!`;
+      }
+
+      svg.innerHTML = html;
+    }
+
+    /* TOPIC 2 DIAGRAM */
+    function setTopic2Mode(mode) {
+      APP_STATE.t2Mode = mode;
+      setActiveButtons([`t2-btn-sports`, `t2-btn-highway`, `t2-btn-jam`], `t2-btn-` + mode);
+      renderTopic2Diagram();
+    }
+
+    function renderTopic2Diagram() {
+      const svg = document.getElementById(`svg-topic-2`);
+      const cap = document.getElementById(`caption-topic-2`);
+      if (!svg) return;
+
+      const m = APP_STATE.t2Mode;
+      let html = ``;
+      html += `<line x1="25" y1="150" x2="435" y2="150" stroke="var(--outline)" stroke-width="2.5" />`;
+      html += `<text x="35" y="175" fill="var(--on-surface-variant)" font-family="var(--font-label)" font-size="11">START</text>`;
+      html += `<text x="380" y="175" fill="var(--on-surface-variant)" font-family="var(--font-label)" font-size="11">FINISH</text>`;
+
+      if (m === `sports`) {
+        html += `<rect x="25" y="75" width="410" height="50" fill="var(--surface-container)" stroke="var(--outline-variant)" stroke-width="1" />`;
+        html += `<rect x="300" y="86" width="68" height="28" rx="14" fill="var(--secondary)" stroke="var(--outline)" stroke-width="2" />`;
+        html += `<text x="334" y="104" text-anchor="middle" fill="var(--on-surface)" font-family="var(--font-label)" font-size="10" font-weight="700">1 CAR</text>`;
+        html += `<text x="230" y="34" text-anchor="middle" fill="var(--primary)" font-family="var(--font-headline)" font-size="15" font-weight="800">LOW LATENCY (5 MIN) · LOW THROUGHPUT (2/MIN)</text>`;
+        if (cap) cap.textContent = `One fast sports car gets there quickly (low latency), but can't carry many riders per minute.`;
+      } else if (m === `highway`) {
+        for (let lane = 0; lane < 3; lane++) {
+          const ly = 52 + lane * 32;
+          html += `<rect x="25" y="${ly}" width="410" height="26" fill="var(--surface-container)" />`;
+          html += `<rect x="${90 + lane * 35}" y="${ly + 3}" width="88" height="20" rx="4" fill="var(--primary)" stroke="var(--outline)" stroke-width="1.5" />`;
+          html += `<text x="${134 + lane * 35}" y="${ly + 17}" text-anchor="middle" fill="var(--on-primary)" font-family="var(--font-label)" font-size="10" font-weight="700">BUS (40)</text>`;
+          html += `<rect x="${245 + lane * 20}" y="${ly + 3}" width="88" height="20" rx="4" fill="var(--primary-container)" stroke="var(--outline)" stroke-width="1.5" />`;
+          html += `<text x="${289 + lane * 20}" y="${ly + 17}" text-anchor="middle" fill="var(--on-surface)" font-family="var(--font-label)" font-size="10" font-weight="700">BUS (40)</text>`;
+        }
+        html += `<text x="230" y="30" text-anchor="middle" fill="var(--positive)" font-family="var(--font-headline)" font-size="15" font-weight="800">ACCEPTABLE LATENCY (12 MIN) · HUGE THROUGHPUT (240/MIN)</text>`;
+        if (cap) cap.textContent = `Multiple lanes of buses move huge crowds per minute while keeping trip time reasonable.`;
+      } else {
+        html += `<rect x="25" y="65" width="410" height="65" fill="var(--error-bg)" stroke="var(--error)" stroke-width="2" />`;
+        for (let c = 0; c < 6; c++) {
+          html += `<rect x="${45 + c * 62}" y="82" width="48" height="30" rx="4" fill="var(--secondary)" stroke="var(--outline)" stroke-width="2" />`;
+        }
+        html += `<text x="230" y="34" text-anchor="middle" fill="var(--error)" font-family="var(--font-headline)" font-size="15" font-weight="800">HIGH LATENCY (90 MIN) · DROPPING THROUGHPUT</text>`;
+        if (cap) cap.textContent = `When a road saturates past capacity, everyone slows down AND fewer cars finish per minute.`;
+      }
+      svg.innerHTML = html;
+    }
+
+    /* TOPIC 3 DIAGRAM */
+    function setTopic3Mode(mode) {
+      APP_STATE.t3Mode = mode;
+      setActiveButtons([`t3-btn-dns`, `t3-btn-tcpudp`, `t3-btn-apis`], `t3-btn-` + mode);
+      renderTopic3Diagram();
+    }
+
+    function renderTopic3Diagram() {
+      const svg = document.getElementById(`svg-topic-3`);
+      const cap = document.getElementById(`caption-topic-3`);
+      if (!svg) return;
+
+      const m = APP_STATE.t3Mode;
+      let html = ``;
+
+      if (m === `dns`) {
+        html += `<rect x="20" y="75" width="105" height="65" rx="6" fill="var(--surface-container-low)" stroke="var(--outline)" stroke-width="2" />`;
+        html += `<text x="72" y="105" text-anchor="middle" fill="var(--on-surface)" font-family="var(--font-headline)" font-size="13" font-weight="800">YOUR BROWSER</text>`;
+        html += `<text x="72" y="124" text-anchor="middle" fill="var(--on-surface-variant)" font-family="var(--font-label)" font-size="10">mysite.example</text>`;
+
+        html += `<rect x="178" y="22" width="110" height="55" rx="6" fill="var(--primary-container)" stroke="var(--outline)" stroke-width="2" />`;
+        html += `<text x="233" y="46" text-anchor="middle" fill="var(--on-surface)" font-family="var(--font-headline)" font-size="13" font-weight="800">DNS BOOK</text>`;
+        html += `<text x="233" y="63" text-anchor="middle" fill="var(--on-surface)" font-family="var(--font-label)" font-size="10">93.184.216.34</text>`;
+
+        html += `<line x1="125" y1="88" x2="176" y2="54" stroke="var(--primary)" stroke-width="2.5" />`;
+        html += `<line x1="125" y1="115" x2="325" y2="115" stroke="var(--secondary)" stroke-width="3" />`;
+        html += `<polygon points="325,109 337,115 325,121" fill="var(--secondary)" />`;
+        html += `<text x="230" y="135" text-anchor="middle" fill="var(--tertiary)" font-family="var(--font-label)" font-size="10" font-weight="700">2. CONNECT TO IP</text>`;
+
+        html += `<rect x="338" y="75" width="102" height="65" rx="6" fill="var(--primary)" stroke="var(--outline)" stroke-width="2" />`;
+        html += `<text x="389" y="105" text-anchor="middle" fill="var(--on-primary)" font-family="var(--font-headline)" font-size="13" font-weight="800">WEB SERVER</text>`;
+        html += `<text x="389" y="124" text-anchor="middle" fill="var(--on-primary)" font-family="var(--font-label)" font-size="10">93.184.216.34</text>`;
+        if (cap) cap.textContent = `1. Ask DNS for the IP address -> 2. Connect straight to that IP address.`;
+      } else if (m === `tcpudp`) {
+        html += `<rect x="20" y="25" width="420" height="80" rx="6" fill="var(--surface-container-low)" stroke="var(--outline)" stroke-width="2" />`;
+        html += `<text x="40" y="50" fill="var(--primary)" font-family="var(--font-headline)" font-size="14" font-weight="800">TCP (REGISTERED MAIL)</text>`;
+        html += `<text x="40" y="74" fill="var(--on-surface)" font-family="var(--font-label)" font-size="11">1. Hello? -> 2. Yes! -> 3. Box 1,2,3 (Signed!)</text>`;
+        html += `<text x="40" y="92" fill="var(--positive)" font-family="var(--font-label)" font-size="10" font-weight="700">100% ORDERED &amp; RELIABLE · WEB PAGES, FILES</text>`;
+
+        html += `<rect x="20" y="120" width="420" height="80" rx="6" fill="var(--surface-container-high)" stroke="var(--outline)" stroke-width="2" />`;
+        html += `<text x="40" y="145" fill="var(--tertiary)" font-family="var(--font-headline)" font-size="14" font-weight="800">UDP (FAST POSTCARDS)</text>`;
+        html += `<text x="40" y="169" fill="var(--on-surface)" font-family="var(--font-label)" font-size="11">Send Card 1 -> Card 2 -> (Card 3 dropped) -> Card 4!</text>`;
+        html += `<text x="40" y="187" fill="var(--on-surface)" font-family="var(--font-label)" font-size="10" font-weight="700">NO WAIT FOR RECEIPTS · VOICE CALLS, GAMES</text>`;
+        if (cap) cap.textContent = `TCP checks and resends every lost packet; UDP skips receipts for pure real-time speed.`;
+      } else {
+        const rows = [
+          { name: `REST`, desc: `Paper Menu · Text JSON Request/Reply`, color: `var(--primary)` },
+          { name: `gRPC`, desc: `Fast Binary Shorthand · Server-to-Server`, color: `var(--secondary)` },
+          { name: `WebSocket`, desc: `Open Two-Way Walkie-Talkie · Live Push`, color: `var(--primary-container)` }
+        ];
+        rows.forEach(function(r, idx) {
+          const y = 24 + idx * 62;
+          html += `<rect x="24" y="${y}" width="110" height="48" rx="6" fill="${r.color}" stroke="var(--outline)" stroke-width="2" />`;
+          html += `<text x="79" y="${y + 29}" text-anchor="middle" fill="${idx === 0 ? `var(--on-primary)` : `var(--on-surface)`}" font-family="var(--font-headline)" font-size="14" font-weight="800">${r.name}</text>`;
+          html += `<rect x="148" y="${y}" width="288" height="48" rx="6" fill="var(--surface-container-low)" stroke="var(--outline)" stroke-width="2" />`;
+          html += `<text x="164" y="${y + 29}" fill="var(--on-surface)" font-family="var(--font-body)" font-size="13" font-weight="600">${r.desc}</text>`;
+        });
+        if (cap) cap.textContent = `Pick REST for easy web APIs, gRPC for ultra-fast internal servers, and WebSockets for live feeds.`;
+      }
+      svg.innerHTML = html;
+    }
+
+    /* TOPIC 4 DIAGRAM */
+    function setTopic4Mode(mode) {
+      APP_STATE.t4Mode = mode;
+      setActiveButtons([`t4-btn-sql`, `t4-btn-index`, `t4-btn-acid`], `t4-btn-` + mode);
+      renderTopic4Diagram();
+    }
+
+    function renderTopic4Diagram() {
+      const svg = document.getElementById(`svg-topic-4`);
+      const cap = document.getElementById(`caption-topic-4`);
+      if (!svg) return;
+
+      const m = APP_STATE.t4Mode;
+      let html = ``;
+
+      if (m === `sql`) {
+        html += `<rect x="20" y="30" width="195" height="160" rx="6" fill="var(--surface-container-low)" stroke="var(--outline)" stroke-width="2" />`;
+        html += `<rect x="20" y="30" width="195" height="32" fill="var(--primary)" />`;
+        html += `<text x="117" y="51" text-anchor="middle" fill="var(--on-primary)" font-family="var(--font-headline)" font-size="13" font-weight="800">SQL · STRICT TABLE</text>`;
+        html += `<text x="35" y="88" fill="var(--on-surface)" font-family="var(--font-label)" font-size="11">ID | Name  | Grade</text>`;
+        html += `<line x1="30" y1="98" x2="200" y2="98" stroke="var(--outline-variant)" stroke-width="1" />`;
+        html += `<text x="35" y="118" fill="var(--on-surface)" font-family="var(--font-label)" font-size="11">01 | Maya  | 5th</text>`;
+        html += `<text x="35" y="140" fill="var(--on-surface)" font-family="var(--font-label)" font-size="11">02 | Leo   | 5th</text>`;
+        html += `<text x="35" y="172" fill="var(--positive)" font-family="var(--font-label)" font-size="10" font-weight="700">JOINS &amp; TRANSACTIONS</text>`;
+
+        html += `<rect x="240" y="30" width="200" height="160" rx="6" fill="var(--surface-container-high)" stroke="var(--outline)" stroke-width="2" />`;
+        html += `<rect x="240" y="30" width="200" height="32" fill="var(--secondary)" />`;
+        html += `<text x="340" y="51" text-anchor="middle" fill="var(--on-surface)" font-family="var(--font-headline)" font-size="13" font-weight="800">NOSQL · FLEXIBLE BOX</text>`;
+        html += `<text x="255" y="86" fill="var(--on-surface)" font-family="var(--font-label)" font-size="11">{ id: 1, name: "Maya",</text>`;
+        html += `<text x="255" y="106" fill="var(--on-surface)" font-family="var(--font-label)" font-size="11">  pets: ["dog", "cat"] }</text>`;
+        html += `<text x="255" y="134" fill="var(--on-surface)" font-family="var(--font-label)" font-size="11">{ id: 2, club: "Chess" }</text>`;
+        html += `<text x="255" y="172" fill="var(--tertiary)" font-family="var(--font-label)" font-size="10" font-weight="700">FAST HORIZONTAL SCALE</text>`;
+        if (cap) cap.textContent = `SQL enforces uniform tables & joins; NoSQL stores flexible shapes and shards easily.`;
+      } else if (m === `index`) {
+        html += `<rect x="20" y="25" width="420" height="75" rx="6" fill="var(--error-bg)" stroke="var(--error)" stroke-width="2" />`;
+        html += `<text x="36" y="52" fill="var(--error)" font-family="var(--font-headline)" font-size="13" font-weight="800">NO INDEX (FULL TABLE SCAN)</text>`;
+        html += `<text x="36" y="78" fill="var(--on-surface)" font-family="var(--font-label)" font-size="11">Check row 1 -> 2 -> 3 ... -> 999,999 -> FOUND!</text>`;
+
+        html += `<rect x="20" y="118" width="420" height="80" rx="6" fill="var(--positive-bg)" stroke="var(--positive)" stroke-width="2" />`;
+        html += `<text x="36" y="144" fill="var(--positive)" font-family="var(--font-headline)" font-size="13" font-weight="800">WITH B-TREE INDEX (BOOKMARK JUMP)</text>`;
+        html += `<text x="36" y="172" fill="var(--on-surface)" font-family="var(--font-label)" font-size="11">M-Z? -> Ma-Mi? -> Maya! (3 quick hops to exact row)</text>`;
+        if (cap) cap.textContent = `A B-Tree index narrows millions of rows down in just a handful of comparisons.`;
+      } else {
+        const items = [
+          { l: `A`, t: `ATOMIC`, d: `All steps finish or none` },
+          { l: `C`, t: `CONSISTENT`, d: `Rules stay valid` },
+          { l: `I`, t: `ISOLATED`, d: `No overlapping tangles` },
+          { l: `D`, t: `DURABLE`, d: `Survives power loss` }
+        ];
+        items.forEach(function(it, i) {
+          const x = 20 + i * 108;
+          html += `<rect x="${x}" y="40" width="96" height="140" rx="6" fill="${i % 2 === 0 ? `var(--surface-container-low)` : `var(--surface-container-high)`}" stroke="var(--outline)" stroke-width="2" />`;
+          html += `<circle cx="${x + 48}" cy="78" r="20" fill="var(--primary)" />`;
+          html += `<text x="${x + 48}" y="85" text-anchor="middle" fill="var(--on-primary)" font-family="var(--font-headline)" font-size="18" font-weight="900">${it.l}</text>`;
+          html += `<text x="${x + 48}" y="122" text-anchor="middle" fill="var(--on-surface)" font-family="var(--font-label)" font-size="10" font-weight="700">${it.t}</text>`;
+          html += `<text x="${x + 48}" y="144" text-anchor="middle" fill="var(--on-surface-variant)" font-family="var(--font-body)" font-size="11">${it.d.split(` `).slice(0, 2).join(` `)}</text>`;
+          html += `<text x="${x + 48}" y="160" text-anchor="middle" fill="var(--on-surface-variant)" font-family="var(--font-body)" font-size="11">${it.d.split(` `).slice(2).join(` `)}</text>`;
+        });
+        if (cap) cap.textContent = `ACID guarantees keep money transfers, bookings, and inventories safe from crashes.`;
+      }
+      svg.innerHTML = html;
+    }
+
+    /* TOPIC 5 DIAGRAM */
+    function sendLoadBalancerReq() {
+      const alive = [true, APP_STATE.s2Alive, true];
+      let picked = -1;
+      for (let attempt = 0; attempt < 3; attempt++) {
+        const idx = (APP_STATE.lbNextIdx + attempt) % 3;
+        if (alive[idx]) {
+          picked = idx;
+          APP_STATE.lbNextIdx = (idx + 1) % 3;
+          break;
+        }
+      }
+      if (picked !== -1) {
+        APP_STATE.lbCounts[picked]++;
+      }
+      renderTopic5Diagram(picked);
+    }
+
+    function toggleServer2Health() {
+      APP_STATE.s2Alive = !APP_STATE.s2Alive;
+      const btn = document.getElementById(`t5-btn-toggle-s2`);
+      if (btn) {
+        btn.textContent = APP_STATE.s2Alive ? `Break Server 2` : `Repair Server 2`;
+      }
+      renderTopic5Diagram(-1);
+    }
+
+    function renderTopic5Diagram(lastPicked) {
+      const svg = document.getElementById(`svg-topic-5`);
+      const cap = document.getElementById(`caption-topic-5`);
+      if (!svg) return;
+
+      let html = ``;
+      html += `<circle cx="52" cy="110" r="24" fill="var(--primary-container)" stroke="var(--outline)" stroke-width="2" />`;
+      html += `<text x="52" y="114" text-anchor="middle" fill="var(--on-surface)" font-family="var(--font-label)" font-size="11" font-weight="700">USERS</text>`;
+      html += `<line x1="76" y1="110" x2="132" y2="110" stroke="var(--outline)" stroke-width="2.5" />`;
+
+      html += `<rect x="135" y="65" width="90" height="90" rx="8" fill="var(--primary)" stroke="var(--outline)" stroke-width="2.5" />`;
+      html += `<text x="180" y="105" text-anchor="middle" fill="var(--on-primary)" font-family="var(--font-headline)" font-size="13" font-weight="800">LOAD</text>`;
+      html += `<text x="180" y="123" text-anchor="middle" fill="var(--on-primary)" font-family="var(--font-headline)" font-size="13" font-weight="800">BALANCER</text>`;
+
+      [45, 110, 175].forEach(function(sy, idx) {
+        const isAlive = idx !== 1 || APP_STATE.s2Alive;
+        const isPicked = idx === lastPicked;
+        html += `<line x1="225" y1="110" x2="295" y2="${sy}" stroke="${!isAlive ? `var(--error)` : isPicked ? `var(--secondary)` : `var(--outline)`}" stroke-width="${isPicked ? 4 : 2}" ${!isAlive ? `stroke-dasharray="4 4"` : ``} />`;
+
+        const boxFill = !isAlive ? `var(--error-bg)` : isPicked ? `var(--primary-container)` : `var(--surface-container-low)`;
+        const borderCol = !isAlive ? `var(--error)` : `var(--outline)`;
+        html += `<rect x="298" y="${sy - 24}" width="140" height="48" rx="6" fill="${boxFill}" stroke="${borderCol}" stroke-width="2" />`;
+        html += `<text x="368" y="${sy - 3}" text-anchor="middle" fill="${!isAlive ? `var(--error)` : `var(--on-surface)`}" font-family="var(--font-headline)" font-size="12" font-weight="800">SERVER ${idx + 1} ${!isAlive ? `(DOWN)` : ``}</text>`;
+        html += `<text x="368" y="${sy + 14}" text-anchor="middle" fill="var(--on-surface-variant)" font-family="var(--font-label)" font-size="11">Handled: ${APP_STATE.lbCounts[idx]}</text>`;
+      });
+
+      if (cap) {
+        if (!APP_STATE.s2Alive) {
+          cap.textContent = `Server 2 failed its health check! Traffic automatically skips Server 2 and routes between 1 and 3.`;
+        } else if (lastPicked !== -1) {
+          cap.textContent = `Request routed to Server ${lastPicked + 1}. Round Robin keeps all healthy lanes balanced.`;
+        } else {
+          cap.textContent = `Click "Send Request" to watch Round Robin share the load across healthy servers.`;
+        }
+      }
+      svg.innerHTML = html;
+    }
+
+    /* TOPIC 6 DIAGRAM */
+    function triggerCacheFlow() {
+      if (!APP_STATE.cacheWarm) {
+        APP_STATE.cacheWarm = true;
+        APP_STATE.cacheStepLabel = `miss`;
+      } else {
+        APP_STATE.cacheStepLabel = `hit`;
+      }
+      renderTopic6Diagram();
+    }
+
+    function resetCacheFlow() {
+      APP_STATE.cacheWarm = false;
+      APP_STATE.cacheStepLabel = `idle`;
+      renderTopic6Diagram();
+    }
+
+    function renderTopic6Diagram() {
+      const svg = document.getElementById(`svg-topic-6`);
+      const cap = document.getElementById(`caption-topic-6`);
+      if (!svg) return;
+
+      const s = APP_STATE.cacheStepLabel;
+      let html = ``;
+      html += `<rect x="20" y="75" width="90" height="65" rx="6" fill="var(--surface-container-low)" stroke="var(--outline)" stroke-width="2" />`;
+      html += `<text x="65" y="108" text-anchor="middle" fill="var(--on-surface)" font-family="var(--font-headline)" font-size="13" font-weight="800">APP</text>`;
+
+      const cacheFill = APP_STATE.cacheWarm ? `var(--positive-bg)` : `var(--surface-container)`;
+      html += `<rect x="175" y="25" width="120" height="75" rx="6" fill="${cacheFill}" stroke="${s === `hit` ? `var(--positive)` : `var(--outline)`}" stroke-width="2.5" />`;
+      html += `<text x="235" y="54" text-anchor="middle" fill="var(--on-surface)" font-family="var(--font-headline)" font-size="13" font-weight="800">RAM CACHE</text>`;
+      html += `<text x="235" y="76" text-anchor="middle" fill="${APP_STATE.cacheWarm ? `var(--positive)` : `var(--on-surface-variant)`}" font-family="var(--font-label)" font-size="11" font-weight="700">${APP_STATE.cacheWarm ? `HAS ITEM · 1 ms` : `EMPTY`}</text>`;
+
+      html += `<rect x="330" y="125" width="110" height="70" rx="6" fill="${s === `miss` ? `var(--primary-container)` : `var(--surface-container-low)`}" stroke="var(--outline)" stroke-width="2" />`;
+      html += `<text x="385" y="156" text-anchor="middle" fill="var(--on-surface)" font-family="var(--font-headline)" font-size="13" font-weight="800">DATABASE</text>`;
+      html += `<text x="385" y="176" text-anchor="middle" fill="var(--on-surface-variant)" font-family="var(--font-label)" font-size="11">SLOW · 40 ms</text>`;
+
+      html += `<line x1="110" y1="95" x2="173" y2="68" stroke="${s === `hit` ? `var(--positive)` : `var(--primary)`}" stroke-width="${s === `hit` ? 4 : 2.5}" />`;
+
+      if (s === `miss`) {
+        html += `<line x1="110" y1="120" x2="328" y2="155" stroke="var(--tertiary)" stroke-width="3" />`;
+        html += `<line x1="330" y1="138" x2="295" y2="85" stroke="var(--secondary)" stroke-width="2.5" stroke-dasharray="4 3" />`;
+        html += `<text x="210" y="198" text-anchor="middle" fill="var(--tertiary)" font-family="var(--font-label)" font-size="11" font-weight="700">CACHE MISS: FETCHED FROM DB + SAVED TO CACHE</text>`;
+        if (cap) cap.textContent = `Cache Miss! First visitor waited 40 ms for the database, which warmed the cache. Click "Fetch Item" again!`;
+      } else if (s === `hit`) {
+        html += `<text x="210" y="198" text-anchor="middle" fill="var(--positive)" font-family="var(--font-label)" font-size="11" font-weight="700">CACHE HIT: RETURNED IN 1 ms (DB SKIPPED!)</text>`;
+        if (cap) cap.textContent = `Cache Hit! Returned in 1 ms without touching the database at all.`;
+      } else {
+        if (cap) cap.textContent = `Cache is empty. Click "Fetch Item" once to trigger a Cache Miss, then click again for a Cache Hit!`;
+      }
+      svg.innerHTML = html;
+    }
+
+    /* TOPIC 7 DIAGRAM */
+    function enqueueJob() {
+      if (APP_STATE.queueJobs < 5) {
+        APP_STATE.queueJobs++;
+        APP_STATE.queueRejected = false;
+      } else {
+        APP_STATE.queueRejected = true;
+      }
+      renderTopic7Diagram();
+    }
+
+    function processQueueJob() {
+      if (APP_STATE.queueJobs > 0) {
+        APP_STATE.queueJobs--;
+      }
+      APP_STATE.queueRejected = false;
+      renderTopic7Diagram();
+    }
+
+    function renderTopic7Diagram() {
+      const svg = document.getElementById(`svg-topic-7`);
+      const cap = document.getElementById(`caption-topic-7`);
+      if (!svg) return;
+
+      let html = ``;
+      html += `<rect x="20" y="75" width="90" height="65" rx="6" fill="var(--primary-container)" stroke="var(--outline)" stroke-width="2" />`;
+      html += `<text x="65" y="106" text-anchor="middle" fill="var(--on-surface)" font-family="var(--font-headline)" font-size="12" font-weight="800">PRODUCER</text>`;
+      html += `<text x="65" y="123" text-anchor="middle" fill="var(--on-surface)" font-family="var(--font-label)" font-size="10">Fast Reply</text>`;
+
+      html += `<line x1="110" y1="108" x2="145" y2="108" stroke="var(--outline)" stroke-width="2.5" />`;
+
+      html += `<rect x="148" y="65" width="165" height="85" rx="6" fill="${APP_STATE.queueRejected ? `var(--error-bg)` : `var(--surface-container-low)`}" stroke="${APP_STATE.queueRejected ? `var(--error)` : `var(--outline)`}" stroke-width="2.5" />`;
+      html += `<text x="230" y="54" text-anchor="middle" fill="var(--on-surface)" font-family="var(--font-label)" font-size="11" font-weight="700">QUEUE (${APP_STATE.queueJobs}/5 SLOTS)</text>`;
+
+      for (let slot = 0; slot < 5; slot++) {
+        const sx = 158 + slot * 30;
+        const filled = slot < APP_STATE.queueJobs;
+        html += `<rect x="${sx}" y="82" width="24" height="52" rx="3" fill="${filled ? `var(--primary)` : `var(--surface-container)`}" stroke="var(--outline)" stroke-width="1.5" />`;
+      }
+
+      html += `<line x1="313" y1="108" x2="345" y2="108" stroke="var(--outline)" stroke-width="2.5" />`;
+      html += `<rect x="348" y="75" width="92" height="65" rx="6" fill="var(--secondary)" stroke="var(--outline)" stroke-width="2" />`;
+      html += `<text x="394" y="106" text-anchor="middle" fill="var(--on-surface)" font-family="var(--font-headline)" font-size="12" font-weight="800">WORKER</text>`;
+      html += `<text x="394" y="123" text-anchor="middle" fill="var(--on-surface)" font-family="var(--font-label)" font-size="10">Async Bake</text>`;
+
+      if (APP_STATE.queueRejected) {
+        html += `<text x="230" y="185" text-anchor="middle" fill="var(--error)" font-family="var(--font-label)" font-size="11" font-weight="700">BACKPRESSURE: 503 BUSY — QUEUE FULL!</text>`;
+        if (cap) cap.textContent = `Queue is full (5/5)! Backpressure stops memory from blowing up. Click "Worker Completes 1" to drain.`;
+      } else {
+        html += `<text x="230" y="185" text-anchor="middle" fill="var(--positive)" font-family="var(--font-label)" font-size="11" font-weight="700">SMOOTHING LOAD · ${APP_STATE.queueJobs} WAITING</text>`;
+        if (cap) cap.textContent = `Jobs wait safely in line while background workers drain them steadily.`;
+      }
+      svg.innerHTML = html;
+    }
+
+    /* TOPIC 8 DIAGRAM */
+    function setTopic8Mode(mode) {
+      APP_STATE.t8Mode = mode;
+      setActiveButtons([`t8-btn-rep`, `t8-btn-shard`], mode === `replication` ? `t8-btn-rep` : `t8-btn-shard`);
+      renderTopic8Diagram();
+    }
+
+    function renderTopic8Diagram() {
+      const svg = document.getElementById(`svg-topic-8`);
+      const cap = document.getElementById(`caption-topic-8`);
+      if (!svg) return;
+
+      let html = ``;
+      if (APP_STATE.t8Mode === `replication`) {
+        html += `<rect x="45" y="75" width="130" height="70" rx="6" fill="var(--primary)" stroke="var(--outline)" stroke-width="2.5" />`;
+        html += `<text x="110" y="105" text-anchor="middle" fill="var(--on-primary)" font-family="var(--font-headline)" font-size="13" font-weight="800">LEADER DB</text>`;
+        html += `<text x="110" y="125" text-anchor="middle" fill="var(--on-primary)" font-family="var(--font-label)" font-size="10">ALL WRITES · [A–Z]</text>`;
+
+        html += `<line x1="175" y1="95" x2="275" y2="60" stroke="var(--secondary)" stroke-width="2.5" stroke-dasharray="4 3" />`;
+        html += `<line x1="175" y1="125" x2="275" y2="160" stroke="var(--secondary)" stroke-width="2.5" stroke-dasharray="4 3" />`;
+        html += `<text x="225" y="114" text-anchor="middle" fill="var(--tertiary)" font-family="var(--font-label)" font-size="10" font-weight="700">COPY</text>`;
+
+        [55, 160].forEach(function(fy, idx) {
+          html += `<rect x="278" y="${fy - 30}" width="145" height="60" rx="6" fill="var(--surface-container-low)" stroke="var(--outline)" stroke-width="2" />`;
+          html += `<text x="350" y="${fy - 3}" text-anchor="middle" fill="var(--on-surface)" font-family="var(--font-headline)" font-size="12" font-weight="800">FOLLOWER ${idx + 1}</text>`;
+          html += `<text x="350" y="${fy + 15}" text-anchor="middle" fill="var(--positive)" font-family="var(--font-label)" font-size="10">READS · FULL [A–Z]</text>`;
+        });
+        if (cap) cap.textContent = `Replication keeps full copies on multiple servers — great for read scaling and backups.`;
+      } else {
+        html += `<rect x="25" y="75" width="110" height="70" rx="6" fill="var(--primary-container)" stroke="var(--outline)" stroke-width="2" />`;
+        html += `<text x="80" y="106" text-anchor="middle" fill="var(--on-surface)" font-family="var(--font-headline)" font-size="12" font-weight="800">ROUTER</text>`;
+        html += `<text x="80" y="124" text-anchor="middle" fill="var(--on-surface)" font-family="var(--font-label)" font-size="10">Key A–Z</text>`;
+
+        html += `<line x1="135" y1="95" x2="255" y2="55" stroke="var(--primary)" stroke-width="2.5" />`;
+        html += `<line x1="135" y1="125" x2="255" y2="165" stroke="var(--primary)" stroke-width="2.5" />`;
+
+        html += `<rect x="258" y="25" width="175" height="65" rx="6" fill="var(--surface-container-low)" stroke="var(--outline)" stroke-width="2" />`;
+        html += `<text x="345" y="53" text-anchor="middle" fill="var(--on-surface)" font-family="var(--font-headline)" font-size="13" font-weight="800">SHARD 1 (A–M)</text>`;
+        html += `<text x="345" y="73" text-anchor="middle" fill="var(--primary)" font-family="var(--font-label)" font-size="10">50% DATA + WRITES</text>`;
+
+        html += `<rect x="258" y="130" width="175" height="65" rx="6" fill="var(--surface-container-high)" stroke="var(--outline)" stroke-width="2" />`;
+        html += `<text x="345" y="158" text-anchor="middle" fill="var(--on-surface)" font-family="var(--font-headline)" font-size="13" font-weight="800">SHARD 2 (N–Z)</text>`;
+        html += `<text x="345" y="178" text-anchor="middle" fill="var(--tertiary)" font-family="var(--font-label)" font-size="10">50% DATA + WRITES</text>`;
+        if (cap) cap.textContent = `Sharding splits the dataset into disjoint slices so writes and storage scale across machines.`;
+      }
+      svg.innerHTML = html;
+    }
+
+    /* TOPIC 9 DIAGRAM */
+    function toggleRingNode() {
+      APP_STATE.ringHasC = !APP_STATE.ringHasC;
+      const btn = document.getElementById(`t9-btn-toggle`);
+      if (btn) btn.textContent = APP_STATE.ringHasC ? `Remove Server C` : `Restore Server C`;
+      renderTopic9Diagram();
+    }
+
+    function renderTopic9Diagram() {
+      const svg = document.getElementById(`svg-topic-9`);
+      const cap = document.getElementById(`caption-topic-9`);
+      if (!svg) return;
+
+      const cx = 155, cy = 110, r = 74;
+      let html = `<circle cx="${cx}" cy="${cy}" r="${r}" fill="none" stroke="var(--outline)" stroke-width="3" />`;
+
+      /* Server A at top (0 deg), Server B at right-bottom (120 deg), Server C at left-bottom (240 deg) */
+      const nodes = [
+        { label: `A`, x: cx, y: cy - r, fill: `var(--primary)` },
+        { label: `B`, x: cx + r * 0.866, y: cy + r * 0.5, fill: `var(--primary)` }
+      ];
+      if (APP_STATE.ringHasC) {
+        nodes.push({ label: `C`, x: cx - r * 0.866, y: cy + r * 0.5, fill: `var(--secondary)` });
+      }
+
+      /* Key markers */
+      const keys = [
+        { name: `k1`, x: cx + r * 0.866, y: cy - r * 0.5, owner: `B` },
+        { name: `k2`, x: cx, y: cy + r, owner: APP_STATE.ringHasC ? `C` : `A` },
+        { name: `k3`, x: cx - r * 0.866, y: cy - r * 0.5, owner: `A` }
+      ];
+
+      keys.forEach(function(k) {
+        const moved = !APP_STATE.ringHasC && k.name === `k2`;
+        html += `<circle cx="${k.x}" cy="${k.y}" r="11" fill="${moved ? `var(--primary-container)` : `var(--surface-container-low)`}" stroke="var(--outline)" stroke-width="2" />`;
+        html += `<text x="${k.x}" y="${k.y + 4}" text-anchor="middle" fill="var(--on-surface)" font-family="var(--font-label)" font-size="10" font-weight="700">${k.name}</text>`;
+      });
+
+      nodes.forEach(function(n) {
+        html += `<circle cx="${n.x}" cy="${n.y}" r="18" fill="${n.fill}" stroke="var(--outline)" stroke-width="2.5" />`;
+        html += `<text x="${n.x}" y="${n.y + 5}" text-anchor="middle" fill="${n.label === `C` ? `var(--on-surface)` : `var(--on-primary)`}" font-family="var(--font-headline)" font-size="13" font-weight="900">${n.label}</text>`;
+      });
+
+      /* Legend panel on right */
+      html += `<rect x="265" y="38" width="175" height="145" rx="6" fill="var(--surface-container-low)" stroke="var(--outline)" stroke-width="2" />`;
+      html += `<text x="280" y="65" fill="var(--on-surface)" font-family="var(--font-headline)" font-size="12" font-weight="800">CLOCKWISE OWNERS</text>`;
+      html += `<text x="280" y="92" fill="var(--on-surface)" font-family="var(--font-label)" font-size="11">k1 -> Server B (unchanged)</text>`;
+      html += `<text x="280" y="118" fill="${APP_STATE.ringHasC ? `var(--on-surface)` : `var(--tertiary)`}" font-family="var(--font-label)" font-size="11" font-weight="700">k2 -> ${APP_STATE.ringHasC ? `Server C` : `Server A (moved!)`}</text>`;
+      html += `<text x="280" y="144" fill="var(--on-surface)" font-family="var(--font-label)" font-size="11">k3 -> Server A (unchanged)</text>`;
+
+      if (cap) {
+        cap.textContent = APP_STATE.ringHasC
+          ? `Keys walk clockwise to the first server. Remove Server C to see k1 and k3 stay completely untouched!`
+          : `Server C left — ONLY k2 moved clockwise to Server A! k1 and k3 never moved at all.`;
+      }
+      svg.innerHTML = html;
+    }
+
+    /* TOPIC 10 DIAGRAM */
+    function sendRateLimitedReq() {
+      if (APP_STATE.bucketTokens > 0) {
+        APP_STATE.bucketTokens--;
+        APP_STATE.bucketStatus = `ok`;
+      } else {
+        APP_STATE.bucketStatus = `429`;
+      }
+      renderTopic10Diagram();
+    }
+
+    function refillBucketToken() {
+      APP_STATE.bucketTokens = Math.min(5, APP_STATE.bucketTokens + 2);
+      APP_STATE.bucketStatus = `ok`;
+      renderTopic10Diagram();
+    }
+
+    function renderTopic10Diagram() {
+      const svg = document.getElementById(`svg-topic-10`);
+      const cap = document.getElementById(`caption-topic-10`);
+      if (!svg) return;
+
+      let html = ``;
+      /* Bucket outline */
+      html += `<rect x="45" y="40" width="110" height="145" rx="8" fill="var(--surface-container-low)" stroke="var(--outline)" stroke-width="3" />`;
+      html += `<text x="100" y="28" text-anchor="middle" fill="var(--on-surface)" font-family="var(--font-label)" font-size="11" font-weight="700">TOKENS: ${APP_STATE.bucketTokens}/5</text>`;
+
+      for (let t = 0; t < APP_STATE.bucketTokens; t++) {
+        const ty = 152 - t * 26;
+        html += `<rect x="60" y="${ty}" width="80" height="20" rx="10" fill="var(--primary-container)" stroke="var(--outline)" stroke-width="1.5" />`;
+      }
+
+      /* Decision box */
+      const is429 = APP_STATE.bucketStatus === `429`;
+      html += `<line x1="155" y1="112" x2="215" y2="112" stroke="var(--outline)" stroke-width="2.5" />`;
+      html += `<rect x="220" y="62" width="210" height="100" rx="8" fill="${is429 ? `var(--error-bg)` : `var(--positive-bg)`}" stroke="${is429 ? `var(--error)` : `var(--positive)`}" stroke-width="2.5" />`;
+      html += `<text x="325" y="104" text-anchor="middle" fill="${is429 ? `var(--error)` : `var(--positive)`}" font-family="var(--font-headline)" font-size="18" font-weight="900">${is429 ? `429 BLOCKED` : `200 ALLOWED`}</text>`;
+      html += `<text x="325" y="132" text-anchor="middle" fill="var(--on-surface)" font-family="var(--font-label)" font-size="11">${is429 ? `Bucket empty — wait to refill!` : `Spent 1 token cleanly.`}</text>`;
+
+      if (cap) {
+        cap.textContent = is429
+          ? `Bucket is empty! Rate limiter rejects extra traffic with HTTP 429 until new tokens refill.`
+          : `Tokens remaining: ${APP_STATE.bucketTokens} of 5. Click "Send Request" fast to test the 429 limit.`;
+      }
+      svg.innerHTML = html;
+    }
+
+    /* TOPIC 11 DIAGRAM */
+    function setTopic11Mode(mode) {
+      APP_STATE.t11Mode = mode;
+      setActiveButtons([`t11-btn-healthy`, `t11-btn-cp`, `t11-btn-ap`], `t11-btn-` + mode);
+      renderTopic11Diagram();
+    }
+
+    function renderTopic11Diagram() {
+      const svg = document.getElementById(`svg-topic-11`);
+      const cap = document.getElementById(`caption-topic-11`);
+      if (!svg) return;
+
+      const m = APP_STATE.t11Mode;
+      let html = ``;
+      html += `<rect x="25" y="55" width="135" height="100" rx="8" fill="var(--surface-container-low)" stroke="var(--outline)" stroke-width="2.5" />`;
+      html += `<text x="92" y="88" text-anchor="middle" fill="var(--on-surface)" font-family="var(--font-headline)" font-size="13" font-weight="800">STAND A</text>`;
+      html += `<text x="92" y="114" text-anchor="middle" fill="var(--primary)" font-family="var(--font-label)" font-size="12" font-weight="700">Cones = 4</text>`;
+      html += `<text x="92" y="136" text-anchor="middle" fill="var(--on-surface-variant)" font-family="var(--font-label)" font-size="10">Latest Write</text>`;
+
+      if (m === `healthy`) {
+        html += `<line x1="160" y1="105" x2="300" y2="105" stroke="var(--positive)" stroke-width="3" />`;
+        html += `<text x="230" y="92" text-anchor="middle" fill="var(--positive)" font-family="var(--font-label)" font-size="11" font-weight="700">SYNC OK</text>`;
+        html += `<rect x="300" y="55" width="135" height="100" rx="8" fill="var(--surface-container-low)" stroke="var(--outline)" stroke-width="2.5" />`;
+        html += `<text x="367" y="88" text-anchor="middle" fill="var(--on-surface)" font-family="var(--font-headline)" font-size="13" font-weight="800">STAND B</text>`;
+        html += `<text x="367" y="114" text-anchor="middle" fill="var(--positive)" font-family="var(--font-label)" font-size="12" font-weight="700">Cones = 4</text>`;
+        html += `<text x="367" y="136" text-anchor="middle" fill="var(--positive)" font-family="var(--font-label)" font-size="10">In Sync!</text>`;
+        if (cap) cap.textContent = `Walkie-talkie works: both stands agree Cones = 4.`;
+      } else if (m === `cp`) {
+        html += `<line x1="160" y1="105" x2="300" y2="105" stroke="var(--error)" stroke-width="2.5" stroke-dasharray="5 5" />`;
+        html += `<text x="230" y="92" text-anchor="middle" fill="var(--error)" font-family="var(--font-label)" font-size="11" font-weight="700">PARTITION!</text>`;
+        html += `<rect x="300" y="55" width="135" height="100" rx="8" fill="var(--error-bg)" stroke="var(--error)" stroke-width="2.5" />`;
+        html += `<text x="367" y="88" text-anchor="middle" fill="var(--error)" font-family="var(--font-headline)" font-size="13" font-weight="800">STAND B</text>`;
+        html += `<text x="367" y="114" text-anchor="middle" fill="var(--error)" font-family="var(--font-label)" font-size="12" font-weight="700">CLOSED (ERR)</text>`;
+        html += `<text x="367" y="136" text-anchor="middle" fill="var(--on-surface)" font-family="var(--font-label)" font-size="10">Refuses stale read</text>`;
+        if (cap) cap.textContent = `CP Mode: Stand B refuses to answer rather than risk giving an outdated number.`;
+      } else {
+        html += `<line x1="160" y1="105" x2="300" y2="105" stroke="var(--error)" stroke-width="2.5" stroke-dasharray="5 5" />`;
+        html += `<text x="230" y="92" text-anchor="middle" fill="var(--error)" font-family="var(--font-label)" font-size="11" font-weight="700">PARTITION!</text>`;
+        html += `<rect x="300" y="55" width="135" height="100" rx="8" fill="var(--primary-container)" stroke="var(--outline)" stroke-width="2.5" />`;
+        html += `<text x="367" y="88" text-anchor="middle" fill="var(--on-surface)" font-family="var(--font-headline)" font-size="13" font-weight="800">STAND B</text>`;
+        html += `<text x="367" y="114" text-anchor="middle" fill="var(--tertiary)" font-family="var(--font-label)" font-size="12" font-weight="700">Cones = 5 (OLD)</text>`;
+        html += `<text x="367" y="136" text-anchor="middle" fill="var(--on-surface)" font-family="var(--font-label)" font-size="10">Answers fast anyway</text>`;
+        if (cap) cap.textContent = `AP Mode: Stand B stays open with its best local guess (5) and syncs later when the link heals.`;
+      }
+      svg.innerHTML = html;
+    }
+
+    async function initApp() {
+      if (window.notebookAppApi && typeof window.notebookAppApi.getAppState === `function`) {
+        try {
+          const saved = await window.notebookAppApi.getAppState();
+          if (saved && saved.answers && typeof saved.answers === `object`) {
+            APP_STATE.answers = saved.answers;
+          }
+        } catch (err) {
+          /* Ignore load errors */
+        }
+      }
+
+      renderTopic1Diagram();
+      renderTopic2Diagram();
+      renderTopic3Diagram();
+      renderTopic4Diagram();
+      renderTopic5Diagram(-1);
+      renderTopic6Diagram();
+      renderTopic7Diagram();
+      renderTopic8Diagram();
+      renderTopic9Diagram();
+      renderTopic10Diagram();
+      renderTopic11Diagram();
+      renderAllQuizzes();
+
+      if (window.notebookAppApi && typeof window.notebookAppApi.notifyAppReady === `function`) {
+        window.notebookAppApi.notifyAppReady();
+      }
+    }
+
+    document.addEventListener(`DOMContentLoaded`, function() {
+      initApp();
+    });
+  </script>
+</body>
+</html>

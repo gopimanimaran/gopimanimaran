@@ -1,0 +1,415 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Gopi Manimaran — Software Engineer &amp; AI Architect</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap"
+    rel="stylesheet"
+  />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['"Plus Jakarta Sans"', 'system-ui', 'sans-serif'],
+            mono: ['"IBM Plex Mono"', 'monospace'],
+          },
+          colors: {
+            paper: '#fafafa',
+            ink: '#111827',
+            muted: '#4b5563',
+            obsidian: '#0b0c0e',
+            chalk: '#f4f4f5',
+            subchalk: '#a1a1aa',
+          },
+        },
+      },
+    };
+  </script>
+</head>
+<body class="bg-paper text-ink dark:bg-obsidian dark:text-chalk font-sans antialiased transition-colors duration-200">
+  <!-- Navigation -->
+  <header class="sticky top-0 z-30 border-b border-ink/15 dark:border-chalk/15 bg-paper/95 dark:bg-obsidian/95 backdrop-blur-sm">
+    <div class="max-w-5xl mx-auto px-6 h-14 flex items-center justify-between">
+      <a href="#" class="font-mono text-xs uppercase tracking-[0.14em] font-medium hover:text-muted dark:hover:text-subchalk transition-colors">
+        Gopi Manimaran
+      </a>
+      <nav class="flex items-center gap-6 text-xs font-mono uppercase tracking-wider text-muted dark:text-subchalk">
+        <a href="#capabilities" class="hover:text-ink dark:hover:text-chalk transition-colors hidden sm:inline">Capabilities</a>
+        <a href="#certifications" class="hover:text-ink dark:hover:text-chalk transition-colors hidden sm:inline">Certifications</a>
+        <a href="#garden" class="hover:text-ink dark:hover:text-chalk transition-colors">Learnings</a>
+        <button
+          id="themeToggle"
+          type="button"
+          aria-label="Toggle dark mode"
+          class="border border-ink/25 dark:border-chalk/25 text-ink dark:text-chalk px-2.5 py-1 hover:bg-ink hover:text-paper dark:hover:bg-chalk dark:hover:text-obsidian transition-colors cursor-pointer"
+        >
+          DARK
+        </button>
+      </nav>
+    </div>
+  </header>
+
+  <main class="max-w-5xl mx-auto px-6">
+    <!-- Compact Hero -->
+    <section class="py-10 md:py-12 border-b border-ink/15 dark:border-chalk/15">
+      <p class="font-mono text-xs uppercase tracking-[0.14em] text-muted dark:text-subchalk mb-3">
+        Pune, India · 15+ Years of Learnings ...
+      </p>
+      <h1 class="text-4xl sm:text-5xl font-semibold tracking-tight leading-tight mb-4">
+        Gopi Manimaran
+      </h1>
+      <p class="text-base sm:text-lg max-w-2xl leading-relaxed text-muted dark:text-subchalk mb-6">
+        Senior Software Engineer building enterprise Generative AI platforms,
+        cloud-native distributed systems, and warehouse management solutions, bridging
+        Mainframe/HP Tandem foundations with modern AWS and agentic architectures.
+      </p>
+      <div class="flex flex-wrap items-center gap-3 font-mono text-xs uppercase tracking-wider">
+        <a
+          href="https://github.com/gopimanimaran"
+          target="_blank"
+          rel="noopener noreferrer"
+          class="bg-ink text-paper dark:bg-chalk dark:text-obsidian px-4 py-2.5 hover:opacity-85 transition-opacity"
+        >
+          GitHub ↗
+        </a>
+        <a
+          href="https://www.linkedin.com/in/gopi-manimaran/"
+          target="_blank"
+          rel="noopener noreferrer"
+          class="border border-ink/30 dark:border-chalk/30 px-4 py-2.5 hover:bg-ink/5 dark:hover:bg-chalk/5 transition-colors"
+        >
+          LinkedIn ↗
+        </a>
+        <a
+          href="./system_design_guide/index.html"
+          class="border border-ink/30 dark:border-chalk/30 px-4 py-2.5 hover:bg-ink/5 dark:hover:bg-chalk/5 transition-colors"
+        >
+          System Design ↗
+        </a>
+      </div>
+    </section>
+
+    <!-- Capabilities & Tech Stack -->
+    <section id="capabilities" class="py-14 border-b border-ink/15 dark:border-chalk/15 scroll-mt-14">
+      <div class="mb-8">
+        <p class="font-mono text-xs uppercase tracking-[0.14em] text-muted dark:text-subchalk mb-1.5">
+          01 / Stack &amp; Strengths
+        </p>
+        <h2 class="text-2xl sm:text-3xl font-semibold tracking-tight">Core Capabilities</h2>
+      </div>
+
+      <div class="grid grid-cols-1 md:grid-cols-2 border border-ink/20 dark:border-chalk/20">
+        <article class="p-6 sm:p-7 border-b md:border-r border-ink/20 dark:border-chalk/20">
+          <p class="font-mono text-xs uppercase tracking-wider text-muted dark:text-subchalk mb-2">
+            GenAI &amp; Agentic Systems
+          </p>
+          <h3 class="text-lg font-semibold mb-2">RAG, Agents &amp; Vector Search</h3>
+          <p class="text-sm text-muted dark:text-subchalk leading-relaxed mb-4">
+            RAG applications, multi-step agent workflows, prompt engineering, and
+            AWS SageMaker ML pipelines.
+          </p>
+          <div class="flex flex-wrap gap-1.5 font-mono text-xs">
+            <span class="border border-ink/25 dark:border-chalk/25 px-2 py-0.5">LangChain</span>
+            <span class="border border-ink/25 dark:border-chalk/25 px-2 py-0.5">LangGraph</span>
+            <span class="border border-ink/25 dark:border-chalk/25 px-2 py-0.5">Google ADK</span>
+            <span class="border border-ink/25 dark:border-chalk/25 px-2 py-0.5">OpenSearch</span>
+            <span class="border border-ink/25 dark:border-chalk/25 px-2 py-0.5">Elasticsearch</span>
+            <span class="border border-ink/25 dark:border-chalk/25 px-2 py-0.5">ChromaDB</span>
+          </div>
+        </article>
+
+        <article class="p-6 sm:p-7 border-b border-ink/20 dark:border-chalk/20">
+          <p class="font-mono text-xs uppercase tracking-wider text-muted dark:text-subchalk mb-2">
+            AWS &amp; API Integrations
+          </p>
+          <h3 class="text-lg font-semibold mb-2">Cloud-Native Architecture</h3>
+          <p class="text-sm text-muted dark:text-subchalk leading-relaxed mb-4">
+            Resilient compute, networking, data stores, and enterprise API integrations.
+          </p>
+          <div class="flex flex-wrap gap-1.5 font-mono text-xs">
+            <span class="border border-ink/25 dark:border-chalk/25 px-2 py-0.5">EKS / ECS</span>
+            <span class="border border-ink/25 dark:border-chalk/25 px-2 py-0.5">Lambda</span>
+            <span class="border border-ink/25 dark:border-chalk/25 px-2 py-0.5">SageMaker</span>
+            <span class="border border-ink/25 dark:border-chalk/25 px-2 py-0.5">RDS / DynamoDB</span>
+            <span class="border border-ink/25 dark:border-chalk/25 px-2 py-0.5">VPC / IAM / S3</span>
+            <span class="border border-ink/25 dark:border-chalk/25 px-2 py-0.5">MuleSoft</span>
+          </div>
+        </article>
+
+        <article class="p-6 sm:p-7 border-b md:border-b-0 md:border-r border-ink/20 dark:border-chalk/20">
+          <p class="font-mono text-xs uppercase tracking-wider text-muted dark:text-subchalk mb-2">
+            Languages, DevSecOps &amp; Telemetry
+          </p>
+          <h3 class="text-lg font-semibold mb-2">Delivery &amp; Observability</h3>
+          <p class="text-sm text-muted dark:text-subchalk leading-relaxed mb-4">
+            Infrastructure as Code, CI/CD automation, and full-stack service development.
+          </p>
+          <div class="flex flex-wrap gap-1.5 font-mono text-xs">
+            <span class="border border-ink/25 dark:border-chalk/25 px-2 py-0.5">Java / Spring Boot</span>
+            <span class="border border-ink/25 dark:border-chalk/25 px-2 py-0.5">Python / FastAPI</span>
+            <span class="border border-ink/25 dark:border-chalk/25 px-2 py-0.5">Terraform</span>
+            <span class="border border-ink/25 dark:border-chalk/25 px-2 py-0.5">Docker / K8s</span>
+            <span class="border border-ink/25 dark:border-chalk/25 px-2 py-0.5">GitHub Actions</span>
+            <span class="border border-ink/25 dark:border-chalk/25 px-2 py-0.5">Datadog / Grafana</span>
+          </div>
+        </article>
+
+        <article class="p-6 sm:p-7">
+          <p class="font-mono text-xs uppercase tracking-wider text-muted dark:text-subchalk mb-2">
+            Enterprise Foundations
+          </p>
+          <h3 class="text-lg font-semibold mb-2">Legacy-to-Cloud Depth</h3>
+          <p class="text-sm text-muted dark:text-subchalk leading-relaxed mb-4">
+            Warehouse Control Systems and financial platforms modernized from Mainframe and Tandem.
+          </p>
+          <div class="flex flex-wrap gap-1.5 font-mono text-xs">
+            <span class="border border-ink/25 dark:border-chalk/25 px-2 py-0.5">COBOL</span>
+            <span class="border border-ink/25 dark:border-chalk/25 px-2 py-0.5">JCL</span>
+            <span class="border border-ink/25 dark:border-chalk/25 px-2 py-0.5">DB2</span>
+            <span class="border border-ink/25 dark:border-chalk/25 px-2 py-0.5">IMS DB/DC</span>
+            <span class="border border-ink/25 dark:border-chalk/25 px-2 py-0.5">Oracle</span>
+            <span class="border border-ink/25 dark:border-chalk/25 px-2 py-0.5">SAS</span>
+          </div>
+        </article>
+      </div>
+    </section>
+
+    <!-- Certifications -->
+    <section id="certifications" class="py-14 border-b border-ink/15 dark:border-chalk/15 scroll-mt-14">
+      <div class="mb-8">
+        <p class="font-mono text-xs uppercase tracking-[0.14em] text-muted dark:text-subchalk mb-1.5">
+          02 / Credentials
+        </p>
+        <h2 class="text-2xl sm:text-3xl font-semibold tracking-tight">Certifications</h2>
+      </div>
+      <ul class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-sm">
+        <li class="border border-ink/20 dark:border-chalk/20 p-4 flex items-center justify-between gap-3">
+          <a href="https://www.credly.com/badges/192d15ee-4183-460c-bead-c8e6fed2a240/public_url" target="_blank" rel="noopener noreferrer" class="font-medium hover:underline underline-offset-4">
+            AWS Certified Machine Learning – Specialty (MLS-C01)
+          </a>
+          <span class="font-mono text-xs text-muted dark:text-subchalk shrink-0">Credly ↗</span>
+        </li>
+        <li class="border border-ink/20 dark:border-chalk/20 p-4 flex items-center justify-between gap-3">
+          <a href="https://www.credly.com/badges/b7d9a41a-c429-4740-a7f3-c57c9ca56e0f/public_url" target="_blank" rel="noopener noreferrer" class="font-medium hover:underline underline-offset-4">
+            AWS Certified Data Engineer – Associate (DEA-C01)
+          </a>
+          <span class="font-mono text-xs text-muted dark:text-subchalk shrink-0">Credly ↗</span>
+        </li>
+        <li class="border border-ink/20 dark:border-chalk/20 p-4 flex items-center justify-between gap-3">
+          <a href="https://www.credly.com/badges/a9c2e8df-dd6b-4202-a715-00d732aa1c04/public_url" target="_blank" rel="noopener noreferrer" class="font-medium hover:underline underline-offset-4">
+            AWS Certified Developer – Associate (DVA-C01)
+          </a>
+          <span class="font-mono text-xs text-muted dark:text-subchalk shrink-0">Credly ↗</span>
+        </li>
+        <li class="border border-ink/20 dark:border-chalk/20 p-4 flex items-center justify-between gap-3">
+          <a href="https://www.credly.com/badges/a0fe90af-8580-4217-a4b7-90082fde1ea3/public_url" target="_blank" rel="noopener noreferrer" class="font-medium hover:underline underline-offset-4">
+            AWS Certified Solutions Architect – Associate (SAA-C02)
+          </a>
+          <span class="font-mono text-xs text-muted dark:text-subchalk shrink-0">Credly ↗</span>
+        </li>
+      </ul>
+    </section>
+
+    <!-- Digital Garden / Learning Hub -->
+    <section id="garden" class="py-14 scroll-mt-14">
+      <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-8">
+        <div>
+          <p class="font-mono text-xs uppercase tracking-[0.14em] text-muted dark:text-subchalk mb-1.5">
+            03 / Digital Garden
+          </p>
+          <h2 class="text-2xl sm:text-3xl font-semibold tracking-tight">Notes &amp; Hubs</h2>
+        </div>
+        <div class="flex flex-wrap gap-2 font-mono text-xs" id="filterBar">
+          <button type="button" data-cat="all" class="filter-btn border border-ink dark:border-chalk bg-ink text-paper dark:bg-chalk dark:text-obsidian px-3 py-1.5 cursor-pointer">All</button>
+          <button type="button" data-cat="System Design" class="filter-btn border border-ink/25 dark:border-chalk/25 px-3 py-1.5 hover:border-ink dark:hover:border-chalk cursor-pointer">System Design</button>
+          <button type="button" data-cat="AI" class="filter-btn border border-ink/25 dark:border-chalk/25 px-3 py-1.5 hover:border-ink dark:hover:border-chalk cursor-pointer">AI</button>
+          <button type="button" data-cat="AWS" class="filter-btn border border-ink/25 dark:border-chalk/25 px-3 py-1.5 hover:border-ink dark:hover:border-chalk cursor-pointer">AWS</button>
+        </div>
+      </div>
+
+      <div id="notesGrid" class="grid grid-cols-1 md:grid-cols-2 gap-5"></div>
+    </section>
+  </main>
+
+  <footer class="border-t border-ink/15 dark:border-chalk/15 py-8 mt-6">
+    <div class="max-w-5xl mx-auto px-6 flex flex-col sm:flex-row items-center justify-between gap-3 font-mono text-xs text-muted dark:text-subchalk">
+      <span>© 2025 Gopi Manimaran</span>
+    </div>
+  </footer>
+
+  <!-- Note Reader Modal -->
+  <div id="readerModal" class="hidden fixed inset-0 z-50 bg-ink/50 dark:bg-obsidian/80 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-paper dark:bg-obsidian border border-ink/25 dark:border-chalk/25 max-w-2xl w-full p-7 max-h-[85vh] overflow-y-auto">
+      <div class="flex items-start justify-between gap-4 mb-5">
+        <div>
+          <p id="modalMeta" class="font-mono text-xs uppercase tracking-wider text-muted dark:text-subchalk mb-1.5"></p>
+          <h3 id="modalTitle" class="text-2xl sm:text-3xl font-semibold tracking-tight"></h3>
+        </div>
+        <button id="closeModal" type="button" class="font-mono text-xs border border-ink/25 dark:border-chalk/25 px-3 py-1 hover:bg-ink hover:text-paper dark:hover:bg-chalk dark:hover:text-obsidian cursor-pointer">
+          ESC
+        </button>
+      </div>
+      <div id="modalBody" class="text-sm leading-relaxed space-y-4 text-muted dark:text-subchalk"></div>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      const NOTES = [
+        {
+          title: "System Design Handbook",
+          category: "System Design",
+          date: "2026",
+          summary: "Interactive chapters, manifest.js entries, and Mermaid diagrams.",
+          link: "./system_design_guide/index.html",
+          content: ""
+        },
+        {
+          title: "System Design Playbook",
+          category: "System Design",
+          date: "2026",
+          summary: "Architecture patterns and system design reference notes.",
+          link: "./notes/System_Design_Playbook.html",
+          content: ""
+        },
+        {
+          title: "System Design Basics Visual Study Guide & Quiz",
+          category: "System Design",
+          date: "2026",
+          summary: "Visual walkthrough and self-test quiz for core fundamentals.",
+          link: "./notes/System_Design_Basics_Visual_Study_Guide_Quiz.html",
+          content: ""
+        },
+        {
+          title: "Data Structures Guide (Python)",
+          category: "System Design",
+          date: "2026",
+          summary: "Python data structures reference and complexity notes.",
+          link: "./notes/Data_Structures_Guide_Python.html",
+          content: ""
+        },
+        {
+          title: "AWS Notes (HTML)",
+          category: "AWS",
+          date: "2026",
+          summary: "Interactive AWS architecture and service notes.",
+          link: "./notes/aws/aws_notes_html.html",
+          content: ""
+        },
+        {
+          title: "AWS Notes — Short Version (PDF)",
+          category: "AWS",
+          date: "2026",
+          summary: "Compact AWS study PDF (17.9 MB).",
+          link: "./notes/aws/aws_notes_shorter_version.pdf",
+          content: ""
+        }
+      ];
+
+      const notesGrid = document.getElementById('notesGrid');
+      const modal = document.getElementById('readerModal');
+      const modalTitle = document.getElementById('modalTitle');
+      const modalMeta = document.getElementById('modalMeta');
+      const modalBody = document.getElementById('modalBody');
+
+      function renderNotes(filter) {
+        const currentFilter = filter || 'all';
+        const items = currentFilter === 'all'
+          ? NOTES
+          : NOTES.filter(function (n) { return n.category === currentFilter; });
+
+        if (!items.length) {
+          notesGrid.innerHTML =
+            '<div class="border border-ink/20 dark:border-chalk/20 p-6 text-sm text-muted dark:text-subchalk md:col-span-2">' +
+            'No entries under <strong>' + currentFilter + '</strong> yet. Add items under <code>./Notes/</code> and push them to <code>NOTES</code>.' +
+            '</div>';
+          return;
+        }
+
+        notesGrid.innerHTML = items.map(function (note) {
+          const idx = NOTES.indexOf(note);
+          return (
+            '<article class="group border border-ink/20 dark:border-chalk/20 p-6 hover:border-ink dark:hover:border-chalk transition-colors flex flex-col justify-between cursor-pointer" data-idx="' + idx + '">' +
+              '<div>' +
+                '<div class="flex items-center justify-between font-mono text-xs uppercase tracking-wider text-muted dark:text-subchalk mb-2.5">' +
+                  '<span>' + note.category + '</span>' +
+                  '<span>' + note.date + '</span>' +
+                '</div>' +
+                '<h3 class="text-xl font-semibold tracking-tight mb-2 group-hover:underline underline-offset-4">' + note.title + '</h3>' +
+                '<p class="text-sm text-muted dark:text-subchalk leading-relaxed">' + note.summary + '</p>' +
+              '</div>' +
+              '<div class="mt-5 font-mono text-xs uppercase tracking-wider text-ink dark:text-chalk">' +
+                (note.link ? 'Open Resource ↗' : 'Read Note →') +
+              '</div>' +
+            '</article>'
+          );
+        }).join('');
+
+        notesGrid.querySelectorAll('article').forEach(function (card) {
+          card.addEventListener('click', function () {
+            const note = NOTES[Number(card.dataset.idx)];
+            if (note.link) {
+              window.open(note.link, '_blank', 'noopener');
+              return;
+            }
+            modalMeta.textContent = note.category + ' · ' + note.date;
+            modalTitle.textContent = note.title;
+            modalBody.textContent = note.content;
+            modal.classList.remove('hidden');
+          });
+        });
+      }
+
+      document.querySelectorAll('.filter-btn').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          document.querySelectorAll('.filter-btn').forEach(function (b) {
+            b.className = 'filter-btn border border-ink/25 dark:border-chalk/25 px-3 py-1.5 hover:border-ink dark:hover:border-chalk cursor-pointer';
+          });
+          btn.className = 'filter-btn border border-ink dark:border-chalk bg-ink text-paper dark:bg-chalk dark:text-obsidian px-3 py-1.5 cursor-pointer';
+          renderNotes(btn.dataset.cat);
+        });
+      });
+
+      document.getElementById('closeModal').addEventListener('click', function () {
+        modal.classList.add('hidden');
+      });
+      modal.addEventListener('click', function (e) {
+        if (e.target === modal) modal.classList.add('hidden');
+      });
+      document.addEventListener('keydown', function (e) {
+        if (e.key === 'Escape') modal.classList.add('hidden');
+      });
+
+      const themeToggle = document.getElementById('themeToggle');
+      const html = document.documentElement;
+
+      function safeGetTheme() {
+        try { return localStorage.getItem('theme'); } catch (e) { return null; }
+      }
+      function safeSetTheme(val) {
+        try { localStorage.setItem('theme', val); } catch (e) {}
+      }
+
+      if (safeGetTheme() === 'dark') {
+        html.classList.add('dark');
+        themeToggle.textContent = 'LIGHT';
+      }
+
+      themeToggle.addEventListener('click', function () {
+        const isDark = html.classList.toggle('dark');
+        safeSetTheme(isDark ? 'dark' : 'light');
+        themeToggle.textContent = isDark ? 'LIGHT' : 'DARK';
+      });
+
+      renderNotes('all');
+    })();
+  </script>
+</body>
+</html>

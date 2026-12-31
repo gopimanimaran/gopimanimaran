@@ -1,0 +1,3297 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="artifact-type" content="narrative">
+<meta name="design-style" content="riso">
+<title>Data Structures Visual Lab — Python &amp; System Design</title>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:ital,wght@0,100..900;1,100..900&family=Work+Sans:ital,wght@0,100..900;1,100..900&family=Space+Mono:ital,wght@0,400;0,700;1,400;1,700&display=swap" rel="stylesheet">
+<script src="https://unpkg.com/lucide@1.43.0/dist/umd/lucide.min.js"></script>
+<style>
+:root {
+  color-scheme: light;
+
+  /* Page and surfaces (Riso) */
+  --background: #f7f3ea;
+  --surface-container-low: #ffffff;
+  --surface-container: #efe8d8;
+  --surface-container-high: #fff8b3;
+
+  /* Ink */
+  --on-surface: #1d2a5a;
+  --on-surface-variant: #3d4775;
+
+  /* Rules */
+  --outline: #1d2a5a;
+  --outline-variant: #c3c6d9;
+
+  /* Accents */
+  --primary: #006aa8;
+  --on-primary: #ffffff;
+  --primary-container: #ffe800;
+  --on-primary-container: #1d2a5a;
+  --secondary: #ff52b4;
+  --tertiary: #d00074;
+  --error: #c0262d;
+  --on-error: #ffffff;
+
+  /* Semantic tokens harmonized with Riso */
+  --positive: #0f6b4a;
+  --positive-bg: #d9f3e8;
+  --warning: #8a4a00;
+  --warning-bg: #ffefc7;
+  --focus: #006aa8;
+
+  /* Data series */
+  --data-1: #0078bf;
+  --data-2: #d00074;
+  --data-3: #1d2a5a;
+  --data-4: #d9531e;
+  --data-context: #b4b8cc;
+
+  /* Fonts */
+  --font-headline: 'Archivo', sans-serif;
+  --font-body: 'Work Sans', sans-serif;
+  --font-label: 'Space Mono', monospace;
+
+  /* Shape */
+  --rounded: 0.25rem;
+  --rounded-lg: 0.5rem;
+  --rounded-full: 9999px;
+
+  /* Style effects */
+  --misregister: 3px 2px 0 rgb(255 82 180 / 0.85);
+  --ink-border: 2px solid var(--outline);
+  --offset-pink: 5px 5px 0 var(--secondary);
+  --offset-blue: 5px 5px 0 var(--primary);
+  --offset-sm: 3px 3px 0 var(--primary);
+  --offset-sm-pink: 3px 3px 0 var(--secondary);
+  --halftone: radial-gradient(rgb(29 42 90 / 0.07) 1px, transparent 1.2px);
+  --halftone-size: 6px 6px;
+
+  /* Type scale (Narrative) */
+  --display-size: clamp(2.5rem, 1.5rem + 4.2vw, 4.5rem);
+  --headline-size: clamp(1.65rem, 1.2rem + 1.8vw, 2.5rem);
+  --subhead-size: clamp(1.15rem, 1.05rem + 0.5vw, 1.375rem);
+  --body-size: clamp(1rem, 0.96rem + 0.2vw, 1.1rem);
+  --label-size: clamp(0.75rem, 0.72rem + 0.12vw, 0.8125rem);
+
+  /* Spacing scale */
+  --space-xs: 0.25rem;
+  --space-sm: 0.5rem;
+  --space-md: 1rem;
+  --space-lg: 1.5rem;
+  --space-xl: 2.5rem;
+  --space-2xl: 4rem;
+
+  /* Motion */
+  --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
+  --dur-micro: 120ms;
+  --dur-short: 220ms;
+  --dur-long: 420ms;
+}
+
+/* Base reset */
+*, *::before, *::after { box-sizing: border-box; }
+html, body { overflow-x: clip; margin: 0; padding: 0; }
+header { position: static !important; }
+
+body {
+  background-color: var(--background);
+  background-image: var(--halftone);
+  background-size: var(--halftone-size);
+  color: var(--on-surface);
+  font-family: var(--font-body);
+  font-size: var(--body-size);
+  line-height: 1.6;
+}
+
+.page-grid {
+  display: grid;
+  gap: var(--space-xl);
+  padding: var(--space-xl) var(--space-lg) var(--space-2xl);
+  max-width: 1240px;
+  margin: 0 auto;
+  overflow: hidden;
+}
+.page-grid * { min-width: 0; }
+
+/* Focus accessibility */
+button:focus-visible,
+input:focus-visible,
+select:focus-visible,
+[tabindex]:focus-visible {
+  outline: 3px solid var(--focus);
+  outline-offset: 2px;
+}
+
+/* Typography helpers */
+.misregister {
+  font-family: var(--font-headline);
+  font-weight: 900;
+  text-transform: uppercase;
+  letter-spacing: -0.02em;
+  color: var(--primary);
+  text-shadow: var(--misregister);
+  line-height: 1.02;
+  margin: 0;
+}
+
+.section-heading {
+  font-family: var(--font-headline);
+  font-weight: 900;
+  text-transform: uppercase;
+  letter-spacing: -0.02em;
+  font-size: var(--headline-size);
+  color: var(--primary);
+  text-shadow: var(--misregister);
+  line-height: 1.05;
+  margin: 0 0 var(--space-sm);
+}
+
+.subhead {
+  font-family: var(--font-headline);
+  font-weight: 800;
+  font-size: var(--subhead-size);
+  color: var(--on-surface);
+  letter-spacing: -0.01em;
+  line-height: 1.2;
+  margin: 0;
+}
+
+.mono-label {
+  font-family: var(--font-label);
+  font-size: var(--label-size);
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--on-surface-variant);
+}
+
+.stamp {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-xs);
+  font-family: var(--font-label);
+  font-size: var(--label-size);
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  background: var(--primary);
+  color: var(--on-primary);
+  border-radius: var(--rounded-full);
+  padding: var(--space-xs) var(--space-sm);
+  white-space: nowrap;
+}
+
+.stamp--yellow {
+  background: var(--primary-container);
+  color: var(--on-primary-container);
+  border: var(--ink-border);
+}
+
+.stamp--outline {
+  background: var(--surface-container-low);
+  color: var(--on-surface);
+  border: var(--ink-border);
+}
+
+.stamp--positive {
+  background: var(--positive-bg);
+  color: var(--positive);
+  border: 2px solid var(--positive);
+}
+
+.yellow-mark {
+  background: var(--primary-container);
+  color: var(--on-primary-container);
+  padding: 0 var(--space-xs);
+  font-weight: 600;
+}
+
+/* Ink blocks & buttons */
+.ink-block {
+  background: var(--surface-container-low);
+  border: var(--ink-border);
+  border-radius: var(--rounded-lg);
+  box-shadow: var(--offset-pink);
+  padding: var(--space-lg);
+}
+
+.ink-block--blue {
+  box-shadow: var(--offset-blue);
+}
+
+.ink-block--yellow {
+  background: var(--surface-container-high);
+  box-shadow: var(--offset-blue);
+}
+
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-xs);
+  min-height: 44px;
+  padding: var(--space-xs) var(--space-md);
+  font-family: var(--font-label);
+  font-size: var(--label-size);
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  border: var(--ink-border);
+  border-radius: var(--rounded);
+  cursor: pointer;
+  transition: transform var(--dur-micro) var(--ease-out), box-shadow var(--dur-micro) var(--ease-out), background-color var(--dur-micro) var(--ease-out);
+  white-space: nowrap;
+}
+
+.btn--primary {
+  background: var(--secondary);
+  color: var(--on-surface);
+  box-shadow: var(--offset-sm);
+}
+
+.btn--secondary {
+  background: var(--primary-container);
+  color: var(--on-primary-container);
+  box-shadow: var(--offset-sm);
+}
+
+.btn--ghost {
+  background: var(--surface-container-low);
+  color: var(--on-surface);
+  box-shadow: var(--offset-sm-pink);
+}
+
+.btn--blue {
+  background: var(--primary);
+  color: var(--on-primary);
+  box-shadow: var(--offset-sm-pink);
+}
+
+.btn:hover:not(:disabled) {
+  transform: translate(1px, 1px);
+  box-shadow: 2px 2px 0 var(--outline);
+}
+
+.btn:active:not(:disabled) {
+  transform: translate(3px, 3px);
+  box-shadow: none;
+}
+
+.btn:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.btn--active {
+  background: var(--primary-container);
+  color: var(--on-primary-container);
+  box-shadow: none;
+  transform: translate(2px, 2px);
+}
+
+.btn--sm {
+  min-height: 36px;
+  padding: var(--space-xs) var(--space-sm);
+}
+
+/* Header Masthead */
+.masthead {
+  display: grid;
+  grid-template-columns: minmax(0, 1.45fr) minmax(0, 1fr);
+  gap: var(--space-lg);
+  align-items: start;
+  border-bottom: var(--ink-border);
+  padding-bottom: var(--space-lg);
+}
+
+.masthead__title {
+  font-size: var(--display-size);
+  margin-top: var(--space-sm);
+}
+
+.masthead__lede {
+  max-width: 60ch;
+  margin: var(--space-md) 0 0;
+  color: var(--on-surface);
+}
+
+.progress-panel {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-sm);
+}
+
+.progress-bar-track {
+  width: 100%;
+  height: 16px;
+  background: var(--surface-container);
+  border: var(--ink-border);
+  border-radius: var(--rounded);
+  overflow: hidden;
+}
+
+.progress-bar-fill {
+  height: 100%;
+  width: 0%;
+  background: var(--primary);
+  transition: width var(--dur-short) var(--ease-out);
+}
+
+.progress-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-sm);
+  margin-top: var(--space-xs);
+}
+
+/* Global Drill Panel */
+.drill-drawer {
+  display: none;
+  background: var(--surface-container-high);
+  border: var(--ink-border);
+  border-radius: var(--rounded-lg);
+  box-shadow: var(--offset-blue);
+  padding: var(--space-lg);
+}
+
+.drill-drawer.is-open {
+  display: grid;
+  gap: var(--space-md);
+}
+
+.drill-card-box {
+  background: var(--surface-container-low);
+  border: var(--ink-border);
+  border-radius: var(--rounded);
+  padding: var(--space-lg);
+  cursor: pointer;
+  min-height: 160px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: var(--space-md);
+}
+
+/* Overview & Decision Finder */
+.overview-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr);
+  gap: var(--space-lg);
+  align-items: stretch;
+}
+
+.charts-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
+  gap: var(--space-lg);
+}
+
+.chart-box {
+  width: 100%;
+  min-height: 260px;
+}
+
+.chart-svg {
+  width: 100%;
+  height: auto;
+  display: block;
+}
+
+.overprint-bar {
+  mix-blend-mode: multiply;
+}
+
+.need-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-sm);
+  margin-top: var(--space-sm);
+}
+
+.need-result {
+  margin-top: var(--space-md);
+  padding: var(--space-md);
+  background: var(--surface-container-high);
+  border: var(--ink-border);
+  border-radius: var(--rounded);
+  display: grid;
+  gap: var(--space-xs);
+}
+
+/* Comparison Table */
+.table-wrap {
+  overflow-x: auto;
+  border: var(--ink-border);
+  border-radius: var(--rounded-lg);
+  background: var(--surface-container-low);
+  box-shadow: var(--offset-blue);
+}
+
+.comp-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.92rem;
+}
+
+.comp-table th {
+  font-family: var(--font-label);
+  font-size: var(--label-size);
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  text-align: left;
+  padding: var(--space-sm) var(--space-md);
+  border-bottom: var(--ink-border);
+  background: var(--surface-container);
+  white-space: nowrap;
+}
+
+.comp-table td {
+  padding: var(--space-sm) var(--space-md);
+  border-bottom: 1px solid var(--outline-variant);
+  vertical-align: top;
+}
+
+.comp-table tr:last-child td {
+  border-bottom: none;
+}
+
+.comp-table tr.is-highlight {
+  background: var(--surface-container-high);
+}
+
+.comp-table tr.row-clickable {
+  cursor: pointer;
+}
+
+.comp-table tr.row-clickable:hover {
+  background: var(--surface-container-high);
+}
+
+.mono-cell {
+  font-family: var(--font-label);
+  font-size: 0.82rem;
+  font-variant-numeric: tabular-nums;
+}
+
+/* Filter & Jump Navigation */
+.control-strip {
+  display: grid;
+  gap: var(--space-md);
+  padding: var(--space-md);
+  background: var(--surface-container-low);
+  border: var(--ink-border);
+  border-radius: var(--rounded-lg);
+  box-shadow: var(--offset-pink);
+}
+
+.filter-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-sm);
+  align-items: center;
+  justify-content: space-between;
+}
+
+.filter-group {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-sm);
+}
+
+.search-field {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-xs);
+  min-width: 220px;
+}
+
+.input-box {
+  min-height: 44px;
+  padding: var(--space-xs) var(--space-sm);
+  font-family: var(--font-label);
+  font-size: 0.875rem;
+  color: var(--on-surface);
+  background: var(--surface-container-low);
+  border: var(--ink-border);
+  border-radius: var(--rounded);
+}
+
+.jump-pills {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-xs);
+  padding-top: var(--space-sm);
+  border-top: 1px solid var(--outline-variant);
+}
+
+.jump-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  min-height: 36px;
+  padding: 2px 10px;
+  font-family: var(--font-label);
+  font-size: 0.75rem;
+  background: var(--background);
+  color: var(--on-surface);
+  border: 1.5px solid var(--outline);
+  border-radius: var(--rounded-full);
+  cursor: pointer;
+}
+
+.jump-pill:hover {
+  background: var(--primary-container);
+}
+
+.jump-pill.is-mastered {
+  background: var(--positive-bg);
+  border-color: var(--positive);
+  color: var(--positive);
+}
+
+/* Structure Chapter Cards */
+.chapters-list {
+  display: grid;
+  gap: var(--space-2xl);
+}
+
+.chapter-card {
+  display: grid;
+  gap: var(--space-lg);
+  background: var(--surface-container-low);
+  border: var(--ink-border);
+  border-radius: var(--rounded-lg);
+  box-shadow: var(--offset-pink);
+  padding: var(--space-lg);
+}
+
+.chapter-card:nth-child(even) {
+  box-shadow: var(--offset-blue);
+}
+
+.chapter-card.is-hidden {
+  display: none;
+}
+
+.chapter-header {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-md);
+  align-items: flex-start;
+  justify-content: space-between;
+  padding-bottom: var(--space-md);
+  border-bottom: var(--ink-border);
+}
+
+.chapter-title-wrap {
+  display: grid;
+  gap: var(--space-xs);
+}
+
+.chapter-name {
+  font-family: var(--font-headline);
+  font-weight: 900;
+  font-size: clamp(1.5rem, 1.2rem + 1vw, 2rem);
+  color: var(--on-surface);
+  margin: 0;
+  line-height: 1.1;
+}
+
+.chapter-badges {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-xs);
+  align-items: center;
+}
+
+.chapter-main-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+  gap: var(--space-lg);
+  align-items: start;
+}
+
+.analogy-box {
+  background: var(--surface-container-high);
+  border: var(--ink-border);
+  border-radius: var(--rounded);
+  padding: var(--space-md);
+  display: grid;
+  gap: var(--space-xs);
+}
+
+.analogy-box__text {
+  margin: 0;
+  font-weight: 600;
+  color: var(--on-surface);
+}
+
+.meta-points {
+  margin: var(--space-md) 0 0;
+  padding-left: var(--space-lg);
+  display: grid;
+  gap: var(--space-xs);
+}
+
+.meta-points li {
+  color: var(--on-surface);
+}
+
+.prod-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-xs);
+  margin-top: var(--space-md);
+}
+
+.prod-chip {
+  font-family: var(--font-label);
+  font-size: 0.75rem;
+  padding: 2px 8px;
+  background: var(--surface-container);
+  border: 1.5px solid var(--outline);
+  border-radius: var(--rounded);
+  color: var(--on-surface);
+}
+
+/* Interactive Visualizer Stage */
+.sim-stage {
+  background: var(--background);
+  border: var(--ink-border);
+  border-radius: var(--rounded);
+  padding: var(--space-md);
+  display: grid;
+  gap: var(--space-md);
+}
+
+.sim-controls {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-sm);
+  align-items: end;
+}
+
+.sim-field {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.sim-field label {
+  font-family: var(--font-label);
+  font-size: 0.7rem;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--on-surface-variant);
+}
+
+.sim-input {
+  min-height: 36px;
+  width: 96px;
+  padding: 2px 8px;
+  font-family: var(--font-label);
+  font-size: 0.85rem;
+  background: var(--surface-container-low);
+  color: var(--on-surface);
+  border: var(--ink-border);
+  border-radius: var(--rounded);
+}
+
+.sim-input--wide {
+  width: 140px;
+}
+
+.sim-canvas {
+  min-height: 150px;
+  background: var(--surface-container-low);
+  border: 1.5px solid var(--outline);
+  border-radius: var(--rounded);
+  padding: var(--space-md);
+  overflow-x: auto;
+}
+
+.sim-log {
+  font-family: var(--font-label);
+  font-size: 0.8rem;
+  padding: var(--space-sm) var(--space-md);
+  background: var(--surface-container-high);
+  border: 1.5px solid var(--outline);
+  border-radius: var(--rounded);
+  color: var(--on-surface);
+  line-height: 1.45;
+}
+
+/* Visual Diagram Primitives */
+.viz-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: center;
+}
+
+.viz-cell {
+  min-width: 52px;
+  padding: 6px 10px;
+  border: 2px solid var(--outline);
+  border-radius: var(--rounded);
+  background: var(--surface-container-low);
+  text-align: center;
+  font-family: var(--font-label);
+  font-size: 0.85rem;
+  transition: transform var(--dur-micro) var(--ease-out), background-color var(--dur-micro) var(--ease-out);
+}
+
+.viz-cell__idx {
+  display: block;
+  font-size: 0.68rem;
+  color: var(--on-surface-variant);
+  border-bottom: 1px solid var(--outline-variant);
+  margin-bottom: 3px;
+  padding-bottom: 2px;
+}
+
+.viz-cell--active {
+  background: var(--primary-container);
+  box-shadow: 3px 3px 0 var(--outline);
+  transform: translateY(-2px);
+}
+
+.viz-cell--shifted {
+  background: var(--secondary);
+  color: var(--on-surface);
+}
+
+.viz-cell--found {
+  background: var(--positive-bg);
+  border-color: var(--positive);
+  color: var(--positive);
+  font-weight: 700;
+}
+
+.viz-cell--empty {
+  border-style: dashed;
+  color: var(--on-surface-variant);
+  background: var(--background);
+}
+
+.viz-cell--tombstone {
+  background: var(--warning-bg);
+  border-color: var(--warning);
+  color: var(--warning);
+}
+
+.viz-bucket-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(110px, 1fr));
+  gap: 8px;
+}
+
+.viz-bucket {
+  border: 1.5px solid var(--outline);
+  border-radius: var(--rounded);
+  padding: 6px;
+  background: var(--background);
+  font-family: var(--font-label);
+  font-size: 0.78rem;
+}
+
+.viz-bucket.is-hit {
+  background: var(--primary-container);
+  border-width: 2px;
+}
+
+/* Bottom 3-Column Strip: Flashcard | Code | Problem */
+.chapter-tri-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr) minmax(0, 1.15fr);
+  gap: var(--space-md);
+  align-items: stretch;
+}
+
+.subpanel {
+  border: var(--ink-border);
+  border-radius: var(--rounded);
+  padding: var(--space-md);
+  background: var(--background);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-sm);
+}
+
+.flashcard-face {
+  flex: 1;
+  min-height: 112px;
+  padding: var(--space-md);
+  border: 1.5px dashed var(--outline);
+  border-radius: var(--rounded);
+  background: var(--surface-container-low);
+  cursor: pointer;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: var(--space-sm);
+  text-align: left;
+  font-family: var(--font-body);
+  font-size: 0.95rem;
+  color: var(--on-surface);
+}
+
+.flashcard-face.is-flipped {
+  background: var(--surface-container-high);
+  border-style: solid;
+}
+
+.flashcard-footer {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-xs);
+  justify-content: space-between;
+  align-items: center;
+}
+
+/* Code blocks (Riso light paper contrast) */
+.code-pre {
+  margin: 0;
+  padding: var(--space-sm) var(--space-md);
+  background: var(--surface-container-low);
+  border: 1.5px solid var(--outline);
+  border-left: 4px solid var(--primary);
+  border-radius: var(--rounded);
+  font-family: var(--font-label);
+  font-size: 0.78rem;
+  line-height: 1.5;
+  color: var(--on-surface);
+  overflow-x: auto;
+  white-space: pre;
+}
+
+.tok-kw { color: var(--primary); font-weight: 700; }
+.tok-fn { color: var(--tertiary); font-weight: 700; }
+.tok-str { color: var(--positive); }
+.tok-cm { color: var(--on-surface-variant); font-style: italic; }
+
+.solution-drawer {
+  display: none;
+  margin-top: var(--space-xs);
+}
+
+.solution-drawer.is-open {
+  display: block;
+}
+
+.chapter-empty-state {
+  display: none;
+  padding: var(--space-xl);
+  text-align: left;
+}
+
+.chapter-empty-state.is-visible {
+  display: grid;
+  gap: var(--space-md);
+}
+
+/* Sources footer */
+.sources-footer {
+  border-top: var(--ink-border);
+  padding-top: var(--space-lg);
+  display: grid;
+  gap: var(--space-xs);
+  color: var(--on-surface-variant);
+  font-size: 0.9rem;
+}
+
+/* Responsive Breakpoints */
+@media (max-width: 960px) {
+  .masthead,
+  .overview-grid,
+  .charts-grid,
+  .chapter-main-grid,
+  .chapter-tri-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 640px) {
+  .page-grid {
+    padding: var(--space-md);
+    gap: var(--space-lg);
+  }
+  .chapter-card,
+  .ink-block {
+    padding: var(--space-md);
+  }
+  .sim-input {
+    width: 82px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+</style>
+</head>
+<body>
+<div class="page-grid">
+
+  <!-- MASTHEAD -->
+  <header class="masthead">
+    <div>
+      <span class="stamp"><i data-lucide="layers" aria-hidden="true"></i> Interactive Field Guide · 16 Structures</span>
+      <h1 class="misregister masthead__title">Data Structures<br>Visual Lab</h1>
+      <p class="masthead__lede">
+        Every core <span class="yellow-mark">Python container</span> and <span class="yellow-mark">Staff-level storage engine</span> explained with 10-year-old analogies, live step-by-step diagrams, flashcards, and real LeetCode &amp; HackerRank solutions.
+      </p>
+    </div>
+
+    <aside class="ink-block ink-block--yellow progress-panel" aria-label="Study Mastery Tracker">
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:var(--space-sm);">
+        <span class="mono-label">Flashcard Mastery</span>
+        <span class="stamp stamp--outline" id="mastery-count-badge">0 / 16 Mastered</span>
+      </div>
+      <div class="progress-bar-track" role="progressbar" aria-valuemin="0" aria-valuemax="16" aria-valuenow="0" id="mastery-progressbar">
+        <div class="progress-bar-fill" id="mastery-bar-fill"></div>
+      </div>
+      <p style="margin:0;font-size:0.9rem;color:var(--on-surface-variant);" id="mastery-hint">
+        Flip flashcards in each chapter or launch the rapid drill deck below. Your progress saves automatically.
+      </p>
+      <div class="progress-actions">
+        <button type="button" class="btn btn--primary" onclick="toggleGlobalDrill()" id="drill-toggle-btn">
+          <i data-lucide="zap" aria-hidden="true"></i> Rapid Flashcard Drill
+        </button>
+        <button type="button" class="btn btn--ghost" onclick="resetAllProgress(this)" id="reset-progress-btn">
+          Reset Progress
+        </button>
+      </div>
+    </aside>
+  </header>
+
+  <!-- GLOBAL FLASHCARD DRILL DRAWER -->
+  <section class="drill-drawer" id="global-drill-drawer" aria-label="Rapid Flashcard Drill">
+    <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:var(--space-sm);">
+      <div>
+        <span class="stamp">Quick Recall Mode</span>
+        <h2 class="subhead" style="margin-top:var(--space-xs);" id="drill-topic-label">Card 1 of 16</h2>
+      </div>
+      <div style="display:flex;gap:var(--space-sm);flex-wrap:wrap;">
+        <button type="button" class="btn btn--ghost btn--sm" onclick="drillPrev()">Prev</button>
+        <button type="button" class="btn btn--ghost btn--sm" onclick="drillNext()">Next</button>
+        <button type="button" class="btn btn--secondary btn--sm" onclick="drillToggleMastered()" id="drill-master-btn">Mark Mastered</button>
+        <button type="button" class="btn btn--ghost btn--sm" onclick="toggleGlobalDrill()">Close</button>
+      </div>
+    </div>
+    <button type="button" class="drill-card-box" onclick="drillFlip()" id="drill-card-btn">
+      <span class="mono-label" id="drill-face-label">Question — Click or Press Space to Flip</span>
+      <span style="font-size:1.15rem;font-weight:700;" id="drill-card-text">Loading…</span>
+      <span class="mono-label" id="drill-card-hint">Tap to reveal answer</span>
+    </button>
+  </section>
+
+  <!-- OVERVIEW: DECISION FINDER + CHARTS -->
+  <section aria-label="Mental Models and Big-O Comparison">
+    <h2 class="section-heading">Pick the Right Structure First</h2>
+    <p style="margin:0 0 var(--space-md);max-width:65ch;color:var(--on-surface-variant);">
+      Interviews rarely fail on syntax—they fail when you scan a list in <code>O(n)</code> inside a loop instead of picking an <code>O(1)</code> hash or <code>O(log n)</code> tree. Choose by the operation you run most often.
+    </p>
+
+    <div class="overview-grid">
+      <!-- Task Finder -->
+      <div class="ink-block">
+        <span class="stamp">Decision Compass</span>
+        <h3 class="subhead" style="margin-top:var(--space-sm);">What Do You Need Most Often?</h3>
+        <div class="need-chips" id="need-chips">
+          <button type="button" class="btn btn--ghost btn--sm btn--active" onclick="selectNeed('lookup', this)">Fast Key Lookup</button>
+          <button type="button" class="btn btn--ghost btn--sm" onclick="selectNeed('unique', this)">Check Uniqueness</button>
+          <button type="button" class="btn btn--ghost btn--sm" onclick="selectNeed('queue', this)">FIFO Queue / Ends</button>
+          <button type="button" class="btn btn--ghost btn--sm" onclick="selectNeed('topk', this)">Smallest / Top-K</button>
+          <button type="button" class="btn btn--ghost btn--sm" onclick="selectNeed('range', this)">Sorted Range Search</button>
+          <button type="button" class="btn btn--ghost btn--sm" onclick="selectNeed('lru', this)">Fixed-Size Cache</button>
+          <button type="button" class="btn btn--ghost btn--sm" onclick="selectNeed('write-db', this)">Write-Heavy DB</button>
+          <button type="button" class="btn btn--ghost btn--sm" onclick="selectNeed('read-db', this)">Read-Heavy DB</button>
+          <button type="button" class="btn btn--ghost btn--sm" onclick="selectNeed('bloom', this)">Tiny Memory Check</button>
+        </div>
+        <div class="need-result" id="need-result-box">
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:var(--space-sm);flex-wrap:wrap;">
+            <strong id="need-title" style="font-size:1.1rem;">Use: dict (Hash Table)</strong>
+            <button type="button" class="btn btn--blue btn--sm" onclick="jumpToSelectedNeed()">Jump to Lab</button>
+          </div>
+          <p style="margin:0;font-size:0.95rem;" id="need-why">Hashes keys to memory slots in O(1) average time, keeping values per key in insertion order.</p>
+          <span class="mono-label" id="need-avoid">Trap to avoid: Scanning values with `v in d.values()` is O(n).</span>
+        </div>
+      </div>
+
+      <!-- Memory & Scaling Facts -->
+      <div class="ink-block ink-block--blue">
+        <span class="stamp stamp--yellow">Source Numbers</span>
+        <h3 class="subhead" style="margin-top:var(--space-sm);">Why O(log n) &amp; Memory Trade-offs Matter</h3>
+        <div class="charts-grid" style="grid-template-columns:1fr;gap:var(--space-md);margin-top:var(--space-sm);">
+          <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:var(--space-sm);">
+            <div style="padding:var(--space-sm);border:1.5px solid var(--outline);border-radius:var(--rounded);background:var(--background);">
+              <span class="mono-label">1,000,000 Items · O(log n)</span>
+              <div style="font-family:var(--font-headline);font-weight:900;font-size:1.7rem;color:var(--primary);">~20 steps</div>
+              <span style="font-size:0.82rem;color:var(--on-surface-variant);">vs 1,000,000 steps in O(n)</span>
+            </div>
+            <div style="padding:var(--space-sm);border:1.5px solid var(--outline);border-radius:var(--rounded);background:var(--background);">
+              <span class="mono-label">1M URLs · 1% Bloom FPR</span>
+              <div style="font-family:var(--font-headline);font-weight:900;font-size:1.7rem;color:var(--tertiary);">1.2 MB</div>
+              <span style="font-size:0.82rem;color:var(--on-surface-variant);">vs ~33.6 MB for a Python set</span>
+            </div>
+          </div>
+          <p style="margin:0;font-size:0.9rem;color:var(--on-surface-variant);">
+            Hash structures (`dict`, `set`) stay `O(1)` by leaving spare empty slots—using 3.5× to 6.5× more container RAM than a `list` or `tuple`.
+          </p>
+        </div>
+      </div>
+    </div>
+
+    <!-- Visual Charts Row -->
+    <div class="charts-grid" style="margin-top:var(--space-lg);">
+      <div class="ink-block">
+        <span class="mono-label">Memory Cost · 10,000 Integers (sys.getsizeof)</span>
+        <h3 class="subhead" style="margin:var(--space-xs) 0 var(--space-sm);">Container Overhead: Speed Costs RAM</h3>
+        <div class="chart-box" style="min-height:240px;">
+          <svg viewBox="0 0 520 230" class="chart-svg" role="img" aria-label="Bar chart comparing memory usage of Python containers for 10,000 integers">
+            <!-- Gridlines -->
+            <line x1="115" y1="20" x2="115" y2="195" stroke="var(--outline)" stroke-width="2"/>
+            <line x1="210" y1="20" x2="210" y2="195" stroke="var(--outline-variant)" stroke-dasharray="3,3"/>
+            <line x1="305" y1="20" x2="305" y2="195" stroke="var(--outline-variant)" stroke-dasharray="3,3"/>
+            <line x1="400" y1="20" x2="400" y2="195" stroke="var(--outline-variant)" stroke-dasharray="3,3"/>
+            <line x1="495" y1="20" x2="495" y2="195" stroke="var(--outline-variant)" stroke-dasharray="3,3"/>
+            <!-- Axis labels -->
+            <text x="115" y="215" font-family="Space Mono, monospace" font-size="11" fill="var(--on-surface-variant)" text-anchor="middle">0</text>
+            <text x="210" y="215" font-family="Space Mono, monospace" font-size="11" fill="var(--on-surface-variant)" text-anchor="middle">150 KB</text>
+            <text x="305" y="215" font-family="Space Mono, monospace" font-size="11" fill="var(--on-surface-variant)" text-anchor="middle">300 KB</text>
+            <text x="400" y="215" font-family="Space Mono, monospace" font-size="11" fill="var(--on-surface-variant)" text-anchor="middle">450 KB</text>
+            <text x="495" y="215" font-family="Space Mono, monospace" font-size="11" fill="var(--on-surface-variant)" text-anchor="middle">600 KB</text>
+            <!-- Bars (scale: 380px = 600,000 bytes => 0.000633 px/byte) -->
+            <text x="108" y="38" font-family="Space Mono, monospace" font-size="11" fill="var(--on-surface)" text-anchor="end">array('i')</text>
+            <rect x="115" y="24" width="26" height="18" fill="var(--data-1)" class="overprint-bar"/>
+            <text x="147" y="38" font-family="Space Mono, monospace" font-size="11" fill="var(--on-surface)">40,420 B</text>
+
+            <text x="108" y="67" font-family="Space Mono, monospace" font-size="11" fill="var(--on-surface)" text-anchor="end">tuple</text>
+            <rect x="115" y="53" width="51" height="18" fill="var(--data-1)" class="overprint-bar"/>
+            <text x="172" y="67" font-family="Space Mono, monospace" font-size="11" fill="var(--on-surface)">80,040 B</text>
+
+            <text x="108" y="96" font-family="Space Mono, monospace" font-size="11" fill="var(--on-surface)" text-anchor="end">list</text>
+            <rect x="115" y="82" width="51" height="18" fill="var(--data-1)" class="overprint-bar"/>
+            <text x="172" y="96" font-family="Space Mono, monospace" font-size="11" fill="var(--on-surface)">80,056 B</text>
+
+            <text x="108" y="125" font-family="Space Mono, monospace" font-size="11" fill="var(--on-surface)" text-anchor="end">deque</text>
+            <rect x="115" y="111" width="53" height="18" fill="var(--data-1)" class="overprint-bar"/>
+            <text x="174" y="125" font-family="Space Mono, monospace" font-size="11" fill="var(--on-surface)">83,128 B</text>
+
+            <text x="108" y="154" font-family="Space Mono, monospace" font-size="11" fill="var(--on-surface)" text-anchor="end">dict</text>
+            <rect x="115" y="140" width="187" height="18" fill="var(--data-2)" class="overprint-bar"/>
+            <text x="308" y="154" font-family="Space Mono, monospace" font-size="11" fill="var(--data-2)" font-weight="700">294,992 B</text>
+
+            <text x="108" y="183" font-family="Space Mono, monospace" font-size="11" fill="var(--on-surface)" text-anchor="end">set</text>
+            <rect x="115" y="169" width="332" height="18" fill="var(--data-2)" class="overprint-bar"/>
+            <text x="453" y="183" font-family="Space Mono, monospace" font-size="11" fill="var(--data-2)" font-weight="700">524,504 B</text>
+          </svg>
+        </div>
+      </div>
+
+      <div class="ink-block ink-block--blue">
+        <span class="mono-label">Operations Growth · n = 10 to 1,000,000</span>
+        <h3 class="subhead" style="margin:var(--space-xs) 0 var(--space-sm);">Why O(log n) Stays Flat Next to O(n)</h3>
+        <div class="chart-box" style="min-height:240px;">
+          <svg viewBox="0 0 460 230" class="chart-svg" role="img" aria-label="Growth curve comparing O(1), O(log n), O(n log n), and O(n) operations">
+            <line x1="55" y1="185" x2="435" y2="185" stroke="var(--outline)" stroke-width="2"/>
+            <line x1="55" y1="20" x2="55" y2="185" stroke="var(--outline)" stroke-width="2"/>
+            <line x1="55" y1="130" x2="435" y2="130" stroke="var(--outline-variant)" stroke-dasharray="3,3"/>
+            <line x1="55" y1="75" x2="435" y2="75" stroke="var(--outline-variant)" stroke-dasharray="3,3"/>
+            <line x1="55" y1="25" x2="435" y2="25" stroke="var(--outline-variant)" stroke-dasharray="3,3"/>
+
+            <!-- O(n^2) steep -->
+            <path d="M55,183 Q115,175 155,22" fill="none" stroke="var(--data-4)" stroke-width="3" stroke-linecap="round"/>
+            <text x="163" y="34" font-family="Space Mono, monospace" font-size="11" fill="var(--on-surface)" font-weight="700">O(n²) nested loop</text>
+
+            <!-- O(n) linear -->
+            <path d="M55,183 L330,30" fill="none" stroke="var(--data-2)" stroke-width="3" stroke-linecap="round"/>
+            <text x="336" y="42" font-family="Space Mono, monospace" font-size="11" fill="var(--data-2)" font-weight="700">O(n) scan</text>
+
+            <!-- O(log n) nearly flat -->
+            <path d="M55,182 Q160,164 420,158" fill="none" stroke="var(--data-1)" stroke-width="3" stroke-linecap="round"/>
+            <text x="275" y="150" font-family="Space Mono, monospace" font-size="11" fill="var(--data-1)" font-weight="700">O(log n) ~20 steps</text>
+
+            <!-- O(1) flat -->
+            <line x1="55" y1="179" x2="420" y2="179" stroke="var(--on-surface)" stroke-width="3"/>
+            <text x="275" y="174" font-family="Space Mono, monospace" font-size="11" fill="var(--on-surface)" font-weight="700">O(1) hash / index</text>
+
+            <text x="55" y="205" font-family="Space Mono, monospace" font-size="10" fill="var(--on-surface-variant)">n = 10</text>
+            <text x="240" y="205" font-family="Space Mono, monospace" font-size="10" fill="var(--on-surface-variant)" text-anchor="middle">10,000</text>
+            <text x="425" y="205" font-family="Space Mono, monospace" font-size="10" fill="var(--on-surface-variant)" text-anchor="end">1,000,000</text>
+          </svg>
+        </div>
+      </div>
+    </div>
+
+    <!-- Master Reference Table -->
+    <div class="table-wrap" style="margin-top:var(--space-lg);">
+      <table class="comp-table" aria-label="Time Complexity and Use Cases Comparison">
+        <thead>
+          <tr>
+            <th>Structure</th>
+            <th>Lookup / Find</th>
+            <th>Insert / Add</th>
+            <th>Delete</th>
+            <th>Order</th>
+            <th>Real Production Use</th>
+          </tr>
+        </thead>
+        <tbody id="master-table-body"></tbody>
+      </table>
+    </div>
+  </section>
+
+  <!-- FILTER & JUMP STRIP -->
+  <section class="control-strip" aria-label="Filter and Quick Jump">
+    <div class="filter-row">
+      <div class="filter-group" role="group" aria-label="Category Filter">
+        <button type="button" class="btn btn--ghost btn--sm btn--active" onclick="setCategoryFilter('all', this)">All (16)</button>
+        <button type="button" class="btn btn--ghost btn--sm" onclick="setCategoryFilter('python-core', this)">Python Core (4)</button>
+        <button type="button" class="btn btn--ghost btn--sm" onclick="setCategoryFilter('python-collections', this)">Collections &amp; Tools (6)</button>
+        <button type="button" class="btn btn--ghost btn--sm" onclick="setCategoryFilter('system-design', this)">System Design (6)</button>
+        <button type="button" class="btn btn--ghost btn--sm" onclick="setCategoryFilter('bookmarked', this)">Bookmarked</button>
+      </div>
+      <div class="search-field">
+        <label for="structure-search" class="mono-label">Filter by name or problem</label>
+        <input type="text" id="structure-search" class="input-box" oninput="setSearchQuery(this.value)" placeholder="e.g. heap, Redis, LRU, O(1)">
+      </div>
+    </div>
+    <div class="jump-pills" id="jump-pills" aria-label="Quick Jump to Structure"></div>
+  </section>
+
+  <!-- EMPTY FILTER STATE -->
+  <div class="ink-block chapter-empty-state" id="chapters-empty-state">
+    <h3 class="subhead">No data structures match your current filter.</h3>
+    <p style="margin:0;color:var(--on-surface-variant);">Clear your search text or switch back to All (16) to browse every Python and System Design lab.</p>
+    <div>
+      <button type="button" class="btn btn--secondary" onclick="clearAllFilters()">Show All 16 Structures</button>
+    </div>
+  </div>
+
+  <!-- ALL 16 STRUCTURE CHAPTERS -->
+  <main class="chapters-list" id="chapters-container" aria-label="Interactive Data Structure Labs"></main>
+
+  <!-- SOURCES FOOTER -->
+  <footer class="sources-footer">
+    <span class="mono-label">Grounding &amp; Reference Sources</span>
+    <p style="margin:0;">
+      Compiled from Python 3.15 Documentation (Data Structures &amp; Time Complexity), Real Python, Python Morsels, PYnative, Skilled.dev, Knowledge Gate AI, Skolarli, AlgoMonster (LeetCode 347), AlgoMaster.io (LeetCode 981), freeCodeCamp (Bloom Filters), System Design Sandbox, and HackerRank (Collections.deque, collections.Counter, Jesse and Cookies).
+    </p>
+  </footer>
+</div>
+
+<api-shim></api-shim>
+<script>
+// =========================================================================
+// 1. DATA DEFINITIONS (All 16 Data Structures, Grounded in User Sources)
+// =========================================================================
+const STRUCTURES = [
+  {
+    id: `list`,
+    num: `01`,
+    category: `python-core`,
+    categoryLabel: `Python Core`,
+    name: `list (Dynamic Array)`,
+    badges: [`Index O(1)`, `Append O(1)*`, `Pop(0) O(n)`],
+    analogy: `Think of a row of numbered school lockers bolted side by side. Opening locker #5 is instant, but squeezing a new locker into spot #0 forces every locker to slide right!`,
+    points: [
+      `Use when order matters, you read by index, or stack LIFO at the tail.`,
+      `Trap: list.pop(0) and x in list inside a loop quietly turn O(n) into O(n²).`
+    ],
+    production: [`CPython PyListObject`, `Undo Stacks (LIFO)`, `Batch Buffers`],
+    tableRow: { find: `pos O(1), val O(n)`, add: `end O(1)*, front O(n)`, del: `end O(1), front O(n)`, order: `Insertion`, prod: `General sequences, stacks` },
+    flashcard: {
+      q: `Why is list.append() O(1) while list.insert(0, x) is O(n)?`,
+      a: `Lists sit in contiguous memory: appending writes to spare tail slots (only resizing occasionally), while inserting at index 0 shifts every single element right.`
+    },
+    code: `stack = [3, 4, 5]\nstack.append(6)      # O(1)* amortized\nstack[-1]            # O(1) peek\ntop = stack.pop()    # O(1) from end\n# Avoid stack.pop(0) -> O(n) shift!`,
+    problem: {
+      title: `Valid Parentheses / Stack Replay`,
+      source: `Interview Classic`,
+      insight: `A plain Python list is already an O(1) stack—push with append() and pop with pop().`,
+      solution: `def is_valid(s: str) -> bool:\n    stack = []\n    pairs = {')': '(', ']': '[', '}': '{'}\n    for ch in s:\n        if ch in pairs:\n            if not stack or stack.pop() != pairs[ch]:\n                return False\n        else:\n            stack.append(ch)\n    return not stack`
+    }
+  },
+  {
+    id: `tuple`,
+    num: `02`,
+    category: `python-core`,
+    categoryLabel: `Python Core`,
+    name: `tuple (Immutable Sequence)`,
+    badges: [`Index O(1)`, `Copy O(1)`, `Hashable*`],
+    analogy: `A laminated Polaroid photo or sealed recipe card: you can read any spot instantly, and because the card never changes, you can safely use it as a dictionary key!`,
+    points: [
+      `Ideal for fixed records (lat, lon), returning multiple values, or composite dict keys.`,
+      `Quirk: A 1-item tuple needs a trailing comma: ('hello',). Mutable items inside break hashing.`
+    ],
+    production: [`Composite Dict Keys`, `Multiple Return Values`, `NamedTuple Records`],
+    tableRow: { find: `pos O(1), val O(n)`, add: `Immutable`, del: `Immutable`, order: `Insertion`, prod: `Fixed records, dict keys` },
+    flashcard: {
+      q: `When can a tuple NOT be used as a Python dict key or set member?`,
+      a: `Whenever the tuple contains a mutable object (like a list) anywhere inside it—mutable elements cannot be hashed reliably.`
+    },
+    code: `point = (10, 20)           # tuple packing\nx, y = point               # sequence unpacking\nsingle = ('hello',)        # trailing comma!\n# Composite key in dict:\ngrid = {(0, 0): 'start', (1, 2): 'goal'}`,
+    problem: {
+      title: `Group Coordinate Neighbors & Unpack`,
+      source: `Python Core Pattern`,
+      insight: `Use immutable (row, col) tuples as O(1) visited set keys in grid BFS/DFS.`,
+      solution: `visited = set()\nqueue = [(0, 0)]\nwhile queue:\n    r, c = queue.pop()\n    if (r, c) in visited:\n        continue\n    visited.add((r, c))`
+    }
+  },
+  {
+    id: `dict`,
+    num: `03`,
+    category: `python-core`,
+    categoryLabel: `Python Core`,
+    name: `dict (Hash Map)`,
+    badges: [`Get/Set O(1)*`, `Key In O(1)*`, `Ordered 3.7+`],
+    analogy: `A magical coat check: hand over your name, a math formula turns it into cubby #4, and the clerk grabs your coat in one step—whether there are 10 coats or 10 million.`,
+    points: [
+      `Preserves insertion order since Python 3.7; use d.get(key, default) to avoid KeyError.`,
+      `Trap: Keys are O(1), but scanning values with "x in d.values()" is still O(n).`
+    ],
+    production: [`Caching & Memoization`, `JSON Payloads`, `Latest-State Index`],
+    tableRow: { find: `by key O(1)*`, add: `O(1)*`, del: `by key O(1)*`, order: `Insertion (3.7+)`, prod: `Lookups, grouping, state` },
+    flashcard: {
+      q: `Why does a dict use ~3.7x more memory than a list of the same 10,000 items?`,
+      a: `Hash tables intentionally keep spare empty slots (load factor under ~0.75) so keys spread out and avoid slow hash collisions.`
+    },
+    code: `status = {'A17': 'placed', 'B03': 'paid'}\nstatus['A17'] = 'shipped'       # O(1) overwrite\nval = status.get('C99', 'none') # safe lookup\nfor k, v in status.items():     # O(n)\n    print(k, v)`,
+    problem: {
+      title: `Two Sum / Latest Event Tracker`,
+      source: `LeetCode 1 / PYnative`,
+      insight: `Store seen value -> index in a dict to trade O(n) space for O(1) complement checks.`,
+      solution: `def two_sum(nums, target):\n    seen = {}\n    for i, x in enumerate(nums):\n        need = target - x\n        if need in seen:\n            return [seen[need], i]\n        seen[x] = i`
+    }
+  },
+  {
+    id: `set`,
+    num: `04`,
+    category: `python-core`,
+    categoryLabel: `Python Core`,
+    name: `set (Unique Hash Collection)`,
+    badges: [`x in s O(1)*`, `Add O(1)*`, `No Order`],
+    analogy: `A VIP club bouncer's stamp pad: it doesn't remember who walked in first, it only tells you instantly whether someone already has a stamp—and never stamps twice.`,
+    points: [
+      `Replaces slow O(n) "x in big_list" scans inside loops with O(1) membership checks.`,
+      `Empty set MUST be set()—writing {} creates an empty dict! Supports |, &, -, ^.`
+    ],
+    production: [`Visited Graph Tracking`, `Deduplication`, `Tag Intersection`],
+    tableRow: { find: `x in s O(1)*`, add: `O(1)*`, del: `O(1)*`, order: `Unordered`, prod: `Uniqueness, fast in` },
+    flashcard: {
+      q: `How do you deduplicate a list while keeping original order vs when order doesn't matter?`,
+      a: `Use set(items) when order doesn't matter; use list(dict.fromkeys(items)) when you need to preserve insertion order in O(n).`
+    },
+    code: `a = set('abracadabra')\nb = set('alacazam')\na | b   # union: all unique letters\na & b   # intersection: {'a', 'c'}\na - b   # difference: {'r', 'd', 'b'}\na ^ b   # symmetric diff (in one only)`,
+    problem: {
+      title: `Find Duplicates in O(n) Time`,
+      source: `Interview Classic`,
+      insight: `Checking "x in seen" on a set takes O(1) instead of scanning a list in O(n).`,
+      solution: `def find_dups(nums):\n    seen, dups = set(), []\n    for x in nums:\n        if x in seen:\n            dups.append(x)\n        seen.add(x)\n    return dups`
+    }
+  },
+  {
+    id: `counter`,
+    num: `05`,
+    category: `python-collections`,
+    categoryLabel: `Collections`,
+    name: `collections.Counter`,
+    badges: [`Count O(n)`, `most_common(k) O(n log k)`, `Missing -> 0`],
+    analogy: `A scoreboard with tally clickers for every item. Ask for an item that never appeared and it politely replies 0 instead of throwing a KeyError tantrum.`,
+    points: [
+      `Supports multiset math: Counter("aab") - Counter("ab") keeps positive counts only.`,
+      `most_common(k) uses a heap internally when k is small—O(n log k) instead of O(n log n).`
+    ],
+    production: [`Frequency Histograms`, `Anagram Checks`, `Top-K Streams`],
+    tableRow: { find: `by key O(1)*`, add: `O(1)*`, del: `O(1)*`, order: `Insertion`, prod: `Frequencies, multisets` },
+    flashcard: {
+      q: `What happens when you read counts["missing_key"] on a Counter vs a plain dict?`,
+      a: `Counter returns 0 without inserting the key or raising KeyError; a plain dict raises KeyError.`
+    },
+    code: `from collections import Counter\ncounts = Counter('mississippi')\ncounts['z']                # 0 (no KeyError)\ncounts.most_common(2)      # [('i', 4), ('s', 4)]\nCounter('listen') == Counter('silent')  # True`,
+    problem: {
+      title: `LeetCode 347 · Top K Frequent + HackerRank Shoe Shop`,
+      source: `LeetCode 347 & HackerRank`,
+      insight: `Count frequencies in O(n) with Counter(nums), then pull top k with most_common(k).`,
+      solution: `from collections import Counter\n\ndef top_k_frequent(nums, k):\n    freq = Counter(nums)\n    return [el for el, _ in freq.most_common(k)]`
+    }
+  },
+  {
+    id: `defaultdict`,
+    num: `06`,
+    category: `python-collections`,
+    categoryLabel: `Collections`,
+    name: `collections.defaultdict`,
+    badges: [`Group O(1)*`, `Auto-Factory`, `No KeyError`],
+    analogy: `A filing cabinet that magically creates a brand-new empty folder the exact instant you try to drop a paper into a label that didn't exist yet.`,
+    points: [
+      `Eliminates repetitive "if k not in d: d[k] = []" boilerplate when grouping or building graphs.`,
+      `Trap: Even reading d["missing"] inserts a new default entry! Use "k in d" to check safely.`
+    ],
+    production: [`Graph Adjacency Lists`, `Log Grouping`, `Inverted Indexes`],
+    tableRow: { find: `by key O(1)*`, add: `O(1)*`, del: `O(1)*`, order: `Insertion`, prod: `Grouping, graph edges` },
+    flashcard: {
+      q: `What subtle bug can happen when checking an absent key on a defaultdict(list)?`,
+      a: `Simply evaluating if groups["xyz"]: creates an empty list entry for "xyz" in the dictionary! Use "if 'xyz' in groups:" or ".get()" instead.`
+    },
+    code: `from collections import defaultdict\ngroups = defaultdict(list)\nfor dept, name in [('Eng', 'Ali'), ('Sales', 'Bo')]:\n    groups[dept].append(name)\n# Safe read without inserting:\nval = groups.get('HR', [])`,
+    problem: {
+      title: `Group Anagrams / Build Graph Adjacency List`,
+      source: `LeetCode 49 Pattern`,
+      insight: `Use sorted letters as the key in defaultdict(list) to bucket every anagram in one pass.`,
+      solution: `from collections import defaultdict\n\ndef group_anagrams(words):\n    groups = defaultdict(list)\n    for w in words:\n        groups[''.join(sorted(w))].append(w)\n    return list(groups.values())`
+    }
+  },
+  {
+    id: `ordereddict`,
+    num: `07`,
+    category: `python-collections`,
+    categoryLabel: `Collections`,
+    name: `collections.OrderedDict`,
+    badges: [`move_to_end O(1)`, `popitem(last=False) O(1)`],
+    analogy: `A VIP sushi conveyor belt: whenever someone touches a plate, you can teleport it straight to the back of the line in O(1), and always toss the stalest plate at the front.`,
+    points: [
+      `Plain dicts keep insertion order since Python 3.7, but lack move_to_end() and popitem(last=False).`,
+      `Built atop a dict + doubly linked list in C—making it a ready-made LRU cache engine.`
+    ],
+    production: [`Python LRU Caches`, `Order-Sensitive Equality`, `Bounded History`],
+    tableRow: { find: `by key O(1)*`, add: `O(1)*`, del: `both ends O(1)`, order: `Explicitly Reorderable`, prod: `LRU eviction, reorder` },
+    flashcard: {
+      q: `Since Python 3.7 dicts are already ordered, when is OrderedDict still useful?`,
+      a: `When you need O(1) move_to_end(key), popitem(last=False) to evict the oldest key, or order-sensitive equality (od1 == od2 checks order too).`
+    },
+    code: `from collections import OrderedDict\ncache = OrderedDict(a=1, b=2, c=3)\ncache.move_to_end('a')        # 'a' is now newest\noldest = cache.popitem(last=False)  # ('b', 2)`,
+    problem: {
+      title: `Recent Searches (Bounded 3 Unique Items)`,
+      source: `PYnative Exercise 2`,
+      insight: `move_to_end() promotes repeated searches and popitem(last=False) drops the oldest.`,
+      solution: `from collections import OrderedDict\n\nclass RecentSearches:\n    def __init__(self, cap=3):\n        self.cap, self.od = cap, OrderedDict()\n    def add(self, q):\n        self.od[q] = True\n        self.od.move_to_end(q)\n        if len(self.od) > self.cap:\n            self.od.popitem(last=False)`
+    }
+  },
+  {
+    id: `deque`,
+    num: `08`,
+    category: `python-collections`,
+    categoryLabel: `Collections`,
+    name: `collections.deque`,
+    badges: [`Ends O(1)`, `Middle O(n)`, `maxlen Ring`],
+    analogy: `A subway train with wide doors at both the front and the back: passengers board or exit either end instantly in O(1), though walking to the middle car takes O(n).`,
+    points: [
+      `Always use deque.popleft() instead of list.pop(0) for queues and BFS.`,
+      `deque(maxlen=N) automatically drops the oldest item when full—a 1-line ring buffer!`
+    ],
+    production: [`BFS Graph Queues`, `Sliding Window Max`, `Recent Logs Ring Buffer`],
+    tableRow: { find: `ends O(1), mid O(n)`, add: `both ends O(1)`, del: `both ends O(1)`, order: `Insertion`, prod: `Queues, BFS, windows` },
+    flashcard: {
+      q: `How is collections.deque implemented internally, and what operation is slow on it?`,
+      a: `It is a doubly-linked list of 64-item blocks—making both ends O(1), while random middle indexing d[i] is O(n).`
+    },
+    code: `from collections import deque\nq = deque(['Eric', 'John', 'Michael'])\nq.append('Terry')       # right O(1)\nq.appendleft('Start')   # left O(1)\nfirst = q.popleft()     # 'Start' O(1)\nq.rotate(1)             # right-most moves to front`,
+    problem: {
+      title: `HackerRank · Collections.deque() & BFS Queue`,
+      source: `HackerRank`,
+      insight: `Process double-ended append, appendleft, pop, and popleft commands in O(1) each.`,
+      solution: `from collections import deque\n\nd = deque()\nfor op in ['append 1', 'appendleft 2', 'popleft']:\n    parts = op.split()\n    if parts[0] == 'append': d.append(parts[1])\n    elif parts[0] == 'appendleft': d.appendleft(parts[1])\n    elif parts[0] == 'popleft': d.popleft()`
+    }
+  },
+  {
+    id: `heapq`,
+    num: `09`,
+    category: `python-collections`,
+    categoryLabel: `Collections`,
+    name: `heapq (Min-Heap / Priority Queue)`,
+    badges: [`Peek Min O(1)`, `Push/Pop O(log n)`, `Heapify O(n)`],
+    analogy: `An ER triage desk: patients aren't lined up in full sorted order, yet the single most urgent person is ALWAYS sitting right at the front in O(1).`,
+    points: [
+      `Python's heapq is a min-heap over a plain list. For a max-heap, push negated values (-x).`,
+      `Break ties in tuple priorities with a sequence counter: (priority, seq, payload).`
+    ],
+    production: [`Task Schedulers`, `Dijkstra Shortest Path`, `Streaming Top-K`],
+    tableRow: { find: `min O(1), other O(n)`, add: `O(log n)`, del: `min O(log n)`, order: `Heap partial`, prod: `Priority queues, top-k` },
+    flashcard: {
+      q: `Why is heapq.heapify(items) faster than calling heappush() n times?`,
+      a: `heapify() sifts bottom-up in O(n) linear time, whereas n separate heappush() calls take O(n log n).`
+    },
+    code: `import heapq\nh = [5, 1, 9, 3]\nheapq.heapify(h)        # O(n) -> h[0] is 1\nheapq.heappush(h, 2)    # O(log n)\nsmallest = heapq.heappop(h)  # O(log n) -> 1\n# Max-heap trick: push -x, pop -heappop(h)`,
+    problem: {
+      title: `HackerRank · Jesse and Cookies`,
+      source: `HackerRank`,
+      insight: `Repeatedly pop the 2 least-sweet cookies, push (a + 2*b), until h[0] >= k.`,
+      solution: `import heapq\n\ndef cookies(k, A):\n    heapq.heapify(A)\n    ops = 0\n    while A[0] < k:\n        if len(A) < 2:\n            return -1\n        a, b = heapq.heappop(A), heapq.heappop(A)\n        heapq.heappush(A, a + 2 * b)\n        ops += 1\n    return ops`
+    }
+  },
+  {
+    id: `bisect`,
+    num: `10`,
+    category: `python-collections`,
+    categoryLabel: `Collections`,
+    name: `bisect (Sorted List Binary Search)`,
+    badges: [`Search O(log n)`, `insort O(n)`],
+    analogy: `Opening a 1,000-page paper dictionary right in the middle: you see "M", know "Z" is in the right half, and throw away 500 pages in one glance!`,
+    points: [
+      `bisect_left gives the first index >= target; bisect_right gives the index strictly after duplicates.`,
+      `Trap: Searching is O(log n), but bisect.insort() shifts the Python list tail in O(n).`
+    ],
+    production: [`Versioned Timestamps`, `Grade / Price Brackets`, `Range Counts`],
+    tableRow: { find: `by val O(log n)`, add: `insort O(n)`, del: `end O(1), mid O(n)`, order: `Sorted`, prod: `Ranges, nearest value` },
+    flashcard: {
+      q: `What is the difference between bisect_left(a, x) and bisect_right(a, x) when x already exists?`,
+      a: `bisect_left returns the index before the first x; bisect_right returns the index immediately after the last x.`
+    },
+    code: `from bisect import bisect_left, bisect_right, insort\nscores = [10, 20, 20, 30]\nbisect_left(scores, 20)   # 1 (first 20)\nbisect_right(scores, 20)  # 3 (past last 20)\ninsort(scores, 25)        # [10, 20, 20, 25, 30]`,
+    problem: {
+      title: `LeetCode 981 · Time Based Key-Value Store`,
+      source: `LeetCode 981`,
+      insight: `Keep sorted (timestamp, value) lists per key and use bisect_right to jump to largest t <= query in O(log n).`,
+      solution: `from bisect import bisect_right\nfrom collections import defaultdict\n\nclass TimeMap:\n    def __init__(self):\n        self.store = defaultdict(list)\n    def set(self, key, val, ts):\n        self.store[key].append((ts, val))\n    def get(self, key, ts):\n        arr = self.store.get(key, [])\n        i = bisect_right(arr, (ts, chr(127)))\n        return arr[i - 1][1] if i > 0 else ''`
+    }
+  },
+  {
+    id: `consistent-hashing`,
+    num: `11`,
+    category: `system-design`,
+    categoryLabel: `System Design`,
+    name: `Hash Table & Consistent Hashing`,
+    badges: [`Lookup O(1) / O(log S)`, `Moves ~1/N Keys`],
+    analogy: `Imagine servers standing around a circular pizza clock (0°–360°). A key lands on the clock and walks clockwise to the first server—so adding a new server only steals a tiny slice next to it!`,
+    points: [
+      `Plain hash(k) % N reshuffles nearly 100% of cache keys whenever one server dies or scales.`,
+      `Consistent hashing moves only ~1/N keys; virtual nodes smooth out uneven server slices.`
+    ],
+    production: [`Redis Cluster / Memcached`, `Amazon Dynamo`, `CDN Request Routing`],
+    tableRow: { find: `O(1) / O(log S)`, add: `~1/N keys move`, del: `~1/N keys move`, order: `Ring / Unordered`, prod: `Distributed caches` },
+    flashcard: {
+      q: `Why do distributed caches use Consistent Hashing instead of hash(key) % num_servers?`,
+      a: `With modulo N, adding or removing 1 server invalidates almost every key's bucket; consistent hashing on a ring moves only ~1/N keys.`
+    },
+    code: `from bisect import bisect_right\nimport hashlib\n\ndef hash_ring_pos(key):\n    return int(hashlib.md5(key.encode()).hexdigest(), 16) % 360\n# Sorted server angles + bisect_right finds clockwise server!`,
+    problem: {
+      title: `Distributed Cache Ring Router`,
+      source: `Staff System Design`,
+      insight: `Keep sorted virtual-node angles in a list and use bisect_right (wrapping at index 0) in O(log V).`,
+      solution: `from bisect import bisect_right\n\nclass ConsistentHashRing:\n    def __init__(self):\n        self.ring = []   # sorted (angle, server)\n    def add_server(self, angle, name):\n        self.ring.append((angle, name))\n        self.ring.sort()\n    def get_server(self, key_angle):\n        i = bisect_right(self.ring, (key_angle, '~'))\n        return self.ring[0][1] if i == len(self.ring) else self.ring[i][1]`
+    }
+  },
+  {
+    id: `lru-cache`,
+    num: `12`,
+    category: `system-design`,
+    categoryLabel: `System Design`,
+    name: `LRU Cache (Dict + Doubly Linked List)`,
+    badges: [`Get O(1)`, `Put O(1)`, `Evict Oldest O(1)`],
+    analogy: `A tiny desk beside a giant warehouse: keep the 3 books you just opened within arm's reach. Whenever you grab a new book, toss the dustiest untouched book at the far edge back to storage.`,
+    points: [
+      `Solves two conflicting rules in O(1): hash map gives instant lookup, doubly linked list gives instant reordering.`,
+      `Every linked node MUST store its key so you know which dict entry to delete on eviction!`
+    ],
+    production: [`CPU L1/L2 Caches`, `Cloudflare / Akamai Edge`, `DB Buffer Pools`],
+    tableRow: { find: `O(1)`, add: `O(1)`, del: `evict LRU O(1)`, order: `Recency`, prod: `Edge CDNs, RAM caches` },
+    flashcard: {
+      q: `Why must each doubly-linked-list node in an LRU cache store both key AND value?`,
+      a: `When evicting the tail node, you need node.key to delete that entry from the hash map in O(1) time.`
+    },
+    code: `# Core pair:\n# 1. cache = {key: Node}       -> O(1) lookup\n# 2. head <-> ... <-> tail     -> O(1) unlink & promote\n# Touching a node unlinks it and moves it right after head.`,
+    problem: {
+      title: `LeetCode 146 · LRU Cache`,
+      source: `LeetCode 146 (FAANG Classic)`,
+      insight: `Pair a dict with dummy head/tail doubly-linked nodes so get() and put() never scan.`,
+      solution: `class Node:\n    def __init__(self, k=0, v=0):\n        self.k, self.v = k, v\n        self.prev = self.next = None\n\nclass LRUCache:\n    def __init__(self, cap):\n        self.cap, self.map = cap, {}\n        self.head, self.tail = Node(), Node()\n        self.head.next, self.tail.prev = self.tail, self.head\n    def _remove(self, n):\n        n.prev.next, n.next.prev = n.next, n.prev\n    def _add_front(self, n):\n        n.next, n.prev = self.head.next, self.head\n        self.head.next.prev = self.head.next = n\n    def get(self, k):\n        if k not in self.map: return -1\n        n = self.map[k]; self._remove(n); self._add_front(n)\n        return n.v\n    def put(self, k, v):\n        if k in self.map: self._remove(self.map[k])\n        n = Node(k, v); self.map[k] = n; self._add_front(n)\n        if len(self.map) > self.cap:\n            lru = self.tail.prev; self._remove(lru); del self.map[lru.k]`
+    }
+  },
+  {
+    id: `skip-list`,
+    num: `13`,
+    category: `system-design`,
+    categoryLabel: `System Design`,
+    name: `Skip List`,
+    badges: [`Search O(log n)*`, `Range Scans`, `Lock-Friendly`],
+    analogy: `A subway system with local trains stopping at every station on Level 0, plus express trains upstairs skipping 4 or 8 stations at a time so you zip across town in a few hops!`,
+    points: [
+      `Coin-flip promotion avoids complex red-black tree rotations—making concurrent lock-free code far simpler.`,
+      `Redis Sorted Sets use skip lists with p=0.25 promotion probability to save RAM and power ZRANGE.`
+    ],
+    production: [`Redis Sorted Sets (ZSET)`, `LevelDB / RocksDB Memtables`, `Leaderboards`],
+    tableRow: { find: `O(log n) avg`, add: `O(log n) avg`, del: `O(log n) avg`, order: `Sorted`, prod: `Redis ZSET, memtables` },
+    flashcard: {
+      q: `Why does Redis choose a Skip List (p=0.25) over a balanced BST for Sorted Sets?`,
+      a: `Skip lists give O(log n) search without rotations, allow fast sequential range scans along Level 0, and are far easier to implement and debug.`
+    },
+    code: `# Greedy Skip List Search:\n# curr = head_at_top_level\n# while curr:\n#   if curr.right and curr.right.val < target:\n#       curr = curr.right    # leap forward\n#   else:\n#       curr = curr.down     # drop down a level`,
+    problem: {
+      title: `LeetCode 1206 · Design Skip List`,
+      source: `LeetCode 1206`,
+      insight: `Keep an update[] stack of the rightmost node at each level before dropping down, then flip a coin to wire new nodes.`,
+      solution: `import random\n\nclass SkipNode:\n    def __init__(self, val=-1, levels=16):\n        self.val = val\n        self.next = [None] * levels\n\nclass Skiplist:\n    def __init__(self):\n        self.head = SkipNode(-1, 16)\n    def search(self, target: int) -> bool:\n        cur = self.head\n        for lvl in range(15, -1, -1):\n            while cur.next[lvl] and cur.next[lvl].val < target:\n                cur = cur.next[lvl]\n        cur = cur.next[0]\n        return cur is not None and cur.val == target`
+    }
+  },
+  {
+    id: `b-tree`,
+    num: `14`,
+    category: `system-design`,
+    categoryLabel: `System Design`,
+    name: `B-Tree (Balanced Page Tree)`,
+    badges: [`Read O(log n)`, `Write O(log n)`, `Disk-Page Aligned`],
+    analogy: `A library card-catalog cabinet: each big drawer holds hundreds of sorted alphabetical dividers, so even a billion books take only 3 or 4 drawer pulls to locate.`,
+    points: [
+      `Each node matches a 4 KB–16 KB disk/SSD page with high fan-out, keeping tree height tiny (3–4 levels).`,
+      `Best for read-heavy OLTP databases (>80% reads) needing ACID transactions and joins.`
+    ],
+    production: [`PostgreSQL Indexes`, `MySQL InnoDB`, `SQLite & Filesystems`],
+    tableRow: { find: `O(log n)`, add: `O(log n) in-place`, del: `O(log n)`, order: `Sorted`, prod: `PostgreSQL, MySQL, SQLite` },
+    flashcard: {
+      q: `Why do databases use wide B-Trees instead of binary search trees on disk?`,
+      a: `Packing hundreds of keys into each disk page maximizes fan-out, shrinking tree depth from ~30 disk seeks down to just 3–4 page reads.`
+    },
+    code: `# B-Tree Node (Conceptual):\n# keys = [15, 30, 60]   (sorted dividers)\n# children = [P0, P1, P2, P3]\n# Binary search keys inside 1 page -> follow 1 child pointer.\n# On overflow: split page in half & push median key up.`,
+    problem: {
+      title: `Disk-Friendly Page Search (bisect inside Node)`,
+      source: `Database Engine Pattern`,
+      insight: `Combine bisect_left inside each B-Tree page with child pointer traversal—O(log_B N) page hops.`,
+      solution: `from bisect import bisect_left\n\nclass BTreeNode:\n    def __init__(self, keys, children=None):\n        self.keys, self.children = keys, children or []\n\ndef btree_search(node, target):\n    i = bisect_left(node.keys, target)\n    if i < len(node.keys) and node.keys[i] == target:\n        return True\n    if not node.children:\n        return False\n    return btree_search(node.children[i], target)`
+    }
+  },
+  {
+    id: `lsm-tree`,
+    num: `15`,
+    category: `system-design`,
+    categoryLabel: `System Design`,
+    name: `LSM Tree (Log-Structured Merge)`,
+    badges: [`Write O(1) Seq`, `Read Multi-SSTable`, `Compaction`],
+    analogy: `Jotting fast notes onto a desk pad (Memtable) while a tape recorder backs them up (WAL). When the pad fills up, you neatly file it into sorted binders (SSTables)—merging old binders later.`,
+    points: [
+      `Exploits one hardware truth: sequential disk writes beat random in-place updates by 10x+.`,
+      `Deletes write Tombstones; reads check newest-to-oldest SSTables using Bloom filters to skip misses.`
+    ],
+    production: [`RocksDB & LevelDB`, `Apache Cassandra`, `ClickHouse MergeTree`],
+    tableRow: { find: `O(k) SSTables`, add: `O(1) seq append`, del: `Tombstone write`, order: `Sorted per run`, prod: `Cassandra, RocksDB` },
+    flashcard: {
+      q: `What are the three "amplification" trade-offs in an LSM-Tree storage engine?`,
+      a: `Read amplification (checking multiple SSTables), Write amplification (background compaction rewriting data), and Space amplification (dead versions/tombstones before compaction).`
+    },
+    code: `# LSM Write Path (WAL first, Memtable second):\n# 1. wal.append((key, val))       # crash safety\n# 2. memtable[key] = val         # sorted in RAM\n# 3. if len(memtable) >= limit:\n#       flush_to_immutable_sstable(memtable)`,
+    problem: {
+      title: `Mini LSM Engine (WAL + Memtable + Tombstones + Compaction)`,
+      source: `Staff Storage Interview`,
+      insight: `Reads scan Memtable first, then SSTables newest-to-oldest; first match (even a TOMBSTONE) wins.`,
+      solution: `TOMBSTONE = object()\n\nclass MiniLSM:\n    def __init__(self):\n        self.mem, self.sstables = {}, []\n    def put(self, k, v): self.mem[k] = v\n    def delete(self, k): self.mem[k] = TOMBSTONE\n    def flush(self):\n        self.sstables.append(dict(sorted(self.mem.items())))\n        self.mem.clear()\n    def get(self, k):\n        if k in self.mem:\n            return None if self.mem[k] is TOMBSTONE else self.mem[k]\n        for sst in reversed(self.sstables):\n            if k in sst:\n                return None if sst[k] is TOMBSTONE else sst[k]\n        return None`
+    }
+  },
+  {
+    id: `bloom-filter`,
+    num: `16`,
+    category: `system-design`,
+    categoryLabel: `System Design`,
+    name: `Bloom Filter`,
+    badges: [`Add/Check O(k)`, `Zero False Negatives`, `~10 bits/item`],
+    analogy: `A wall of light switches: when a guest arrives, flip 3 switches picked from their name. Later, if ANY switch is OFF, they definitely never visited! If all 3 are ON, they probably came.`,
+    points: [
+      `Stores a fixed bit-array fingerprint—never the items themselves. 1M URLs at 1% FPR = ~1.2 MB.`,
+      `Cannot delete items (bits are shared across keys) without a counting variant.`
+    ],
+    production: [`Cassandra SSTable Skip`, `Chrome Malicious URLs`, `CDN One-Hit-Wonder Filter`],
+    tableRow: { find: `O(k) hashes`, add: `O(k) bit flips`, del: `Not supported`, order: `None (fingerprint)`, prod: `Cassandra, Chrome, CDNs` },
+    flashcard: {
+      q: `Which answer from a Bloom Filter is 100% guaranteed true, and why can't you delete from one?`,
+      a: `"Definitely NOT in the set" is 100% guaranteed (a 0 bit never lies). You can't delete because clearing a bit might erase another item's shared bit.`
+    },
+    code: `# Bloom Filter Math:\n# m bits, k hash functions, n inserted items\n# False Positive Rate ≈ (1 - e^(-k*n/m)) ** k\n# Rule of thumb: ~10 bits per item -> ~1% FPR`,
+    problem: {
+      title: `Build a Bit-Array Bloom Filter from Scratch`,
+      source: `freeCodeCamp / System Design`,
+      insight: `Compute k positions modulo m; set bits on add(), and verify all(bits[pos]) on check().`,
+      solution: `import hashlib\n\nclass BloomFilter:\n    def __init__(self, m=1024, k=3):\n        self.m, self.k = m, k\n        self.bits = [0] * m\n    def _positions(self, item: str):\n        for seed in range(self.k):\n            h = hashlib.sha256(f'{seed}:{item}'.encode()).hexdigest()\n            yield int(h, 16) % self.m\n    def add(self, item: str):\n        for pos in self._positions(item): self.bits[pos] = 1\n    def might_contain(self, item: str) -> bool:\n        return all(self.bits[pos] for pos in self._positions(item))`
+    }
+  }
+];
+
+const NEED_MAP = {
+  lookup: {
+    id: `dict`,
+    title: `Use: dict (Hash Table)`,
+    why: `Hashes keys straight to memory slots in O(1) average time, preserving insertion order since Python 3.7.`,
+    avoid: `Trap to avoid: Checking "v in d.values()" scans every entry in O(n).`
+  },
+  unique: {
+    id: `set`,
+    title: `Use: set`,
+    why: `Tests membership "x in s" in O(1) average time and strips duplicates automatically.`,
+    avoid: `Trap to avoid: Writing {} creates an empty dict—always use set() for an empty set.`
+  },
+  queue: {
+    id: `deque`,
+    title: `Use: collections.deque`,
+    why: `Built from linked 64-item blocks so appendleft() and popleft() run in O(1) at both ends.`,
+    avoid: `Trap to avoid: list.pop(0) shifts the whole array in O(n) every single call.`
+  },
+  topk: {
+    id: `heapq`,
+    title: `Use: heapq (or Counter.most_common)`,
+    why: `Keeps the smallest item at h[0] in O(1) and updates in O(log n)—ideal for streaming Top-K.`,
+    avoid: `Trap to avoid: Sorting the full list on every new item costs O(n log n) each time.`
+  },
+  range: {
+    id: `bisect`,
+    title: `Use: bisect on a Sorted List`,
+    why: `Binary-searches insertion boundaries and threshold counts in O(log n) (~20 steps for 1M items).`,
+    avoid: `Trap to avoid: bisect.insort() still shifts list tails in O(n) when inserting frequently.`
+  },
+  lru: {
+    id: `lru-cache`,
+    title: `Use: LRU Cache (Dict + Doubly Linked List / OrderedDict)`,
+    why: `Pairs O(1) hash lookup with O(1) recency promotion and eviction of the stalest item.`,
+    avoid: `Trap to avoid: Using only a list for recency makes promotion or lookup O(n).`
+  },
+  'write-db': {
+    id: `lsm-tree`,
+    title: `Use: LSM Tree (RocksDB / Cassandra)`,
+    why: `Appends writes sequentially to WAL + RAM Memtable in O(1), beating random disk writes by 10x+.`,
+    avoid: `Trap to avoid: Unchecked SSTable growth causes severe read and space amplification.`
+  },
+  'read-db': {
+    id: `b-tree`,
+    title: `Use: B-Tree (PostgreSQL / MySQL)`,
+    why: `High fan-out disk pages find any key in 3–4 page hops with strong ACID consistency.`,
+    avoid: `Trap to avoid: Random B-Tree page writes under massive write ingestion wear SSDs.`
+  },
+  bloom: {
+    id: `bloom-filter`,
+    title: `Use: Bloom Filter`,
+    why: `Uses ~10 bits per item (~1.2 MB for 1M keys at 1% FPR) to skip 99%+ of useless disk lookups.`,
+    avoid: `Trap to avoid: Never trust a "yes" blindly—only "definitely NOT in set" is 100% certain.`
+  }
+};
+
+// =========================================================================
+// 2. PERSISTENT STATE (notebookAppApi)
+// =========================================================================
+const appState = {
+  masteredIds: [],
+  bookmarkedIds: [],
+  flippedCards: {},
+  activeCategory: `all`,
+  searchQuery: ``,
+  selectedNeed: `lookup`,
+  drillIndex: 0,
+  drillFlipped: false
+};
+
+async function persistState() {
+  if (window.notebookAppApi && typeof window.notebookAppApi.setAppState === 'function') {
+    try {
+      await window.notebookAppApi.setAppState({
+        masteredIds: appState.masteredIds,
+        bookmarkedIds: appState.bookmarkedIds,
+        activeCategory: appState.activeCategory,
+        selectedNeed: appState.selectedNeed
+      });
+    } catch (e) {
+      // Safe fallback inside preview
+    }
+  }
+}
+
+// =========================================================================
+// 3. SYNTAX HIGHLIGHTER & UTILITIES
+// =========================================================================
+function escapeHtml(str) {
+  return String(str)
+    .replace(/&/g, `&amp;`)
+    .replace(/</g, `&lt;`)
+    .replace(/>/g, `&gt;`);
+}
+
+function highlightPython(code) {
+  const lines = code.split(`\n`);
+  return lines.map(line => {
+    const hashIdx = line.indexOf(`#`);
+    let codePart = hashIdx >= 0 ? line.slice(0, hashIdx) : line;
+    let commentPart = hashIdx >= 0 ? line.slice(hashIdx) : ``;
+
+    let safe = escapeHtml(codePart);
+    safe = safe.replace(/'([^']*)'/g, `<span class="tok-str">'$1'</span>`);
+    safe = safe.replace(/\b(def|class|return|if|elif|else|for|while|in|not|and|or|import|from|is|continue|None|True|False)\b/g, `<span class="tok-kw">$1</span>`);
+    safe = safe.replace(/\b(Counter|defaultdict|OrderedDict|deque|heapq|bisect_left|bisect_right|insort|sorted|enumerate|len|set|dict|list|tuple|range|print|all)\b/g, `<span class="tok-fn">$1</span>`);
+
+    if (commentPart) {
+      safe += `<span class="tok-cm">${escapeHtml(commentPart)}</span>`;
+    }
+    return safe;
+  }).join(`\n`);
+}
+
+// =========================================================================
+// 4. SIMULATOR STATES & RENDERERS FOR ALL 16 STRUCTURES
+// =========================================================================
+const SIM = {
+  list: { items: [10, 20, 30, 40], cap: 4, highlightIdx: -1, shiftedFrom: -1, log: `Contiguous array of 4 items (capacity 4). Try Append or Insert(0)!` },
+  tuple: { items: [12345, 54321, `'hello!'`], inner: [1, 2], mode: `read`, log: `Immutable tuple t = (12345, 54321, 'hello!'). Test operations below.` },
+  dict: { buckets: Array.from({ length: 8 }, () => []), hitBucket: -1, log: `8-bucket hash table ready. Insert 'jack', 'sape', 'guido', or lookup 'irv'.` },
+  set: { a: [`a`, `b`, `r`, `c`, `d`], b: [`a`, `l`, `c`, `z`, `m`], op: `none`, log: `Two unique sets A and B loaded. Test duplicate rejection or set math.` },
+  counter: { stream: [`m`,`i`,`s`,`s`,`i`,`s`,`s`,`i`,`p`,`p`,`i`], idx: 0, counts: {}, k: 2, log: `Stream: "mississippi" (11 chars). Click Step Token or Count All.` },
+  defaultdict: { pairs: [[`fruit`,`apple`],[`veg`,`carrot`],[`fruit`,`banana`],[`dairy`,`milk`]], idx: 0, mode: `defaultdict`, data: {}, log: `Mode: defaultdict(list). Step through pairs to watch auto-created lists.` },
+  ordereddict: { items: [[`a`,1],[`b`,2],[`c`,3],[`d`,4]], lastMoved: ``, log: `OrderedDict([a:1, b:2, c:3, d:4]). Move any key to end or evict oldest.` },
+  deque: { items: [`Eric`, `John`, `Michael`], maxlen: false, lastEnd: ``, log: `Double-ended blocks ready. Both ends run in O(1).` },
+  heapq: { arr: [1, 2, 3, 9, 10, 12], k: 7, ops: 0, highlight: -1, log: `Jesse & Cookies min-heap loaded! Mix 2 least-sweet cookies or push/pop.` },
+  bisect: { arr: [10, 20, 20, 30, 45, 60, 80], target: 20, low: 0, high: 7, mid: -1, mode: `left`, done: false, log: `Sorted list of 7 items. Pick a target and step binary search!` },
+  'consistent-hashing': { servers: [{ name: `S1`, angle: 30 }, { name: `S2`, angle: 150 }, { name: `S3`, angle: 270 }], keys: [{ name: `K1`, angle: 15 }, { name: `K2`, angle: 75 }, { name: `K3`, angle: 120 }, { name: `K4`, angle: 210 }, { name: `K5`, angle: 295 }, { name: `K6`, angle: 340 }], movedKeys: [], log: `3 servers on 360° ring. Add S4 at 90° and watch only ~1/N keys migrate!` },
+  'lru-cache': { cap: 3, list: [{ k: `A`, v: 10 }, { k: `B`, v: 20 }, { k: `C`, v: 30 }], lastKey: ``, evicted: ``, log: `Capacity 3. Left = MRU (newest), Right = LRU (next to evict).` },
+  'skip-list': { target: 42, stepIdx: 0, path: [], levels: [[19, 50], [19, 37, 50, 70], [10, 19, 20, 37, 50, 70, 80], [5, 10, 19, 20, 30, 37, 40, 42, 50, 55, 60, 70, 80]], log: `Pick target 42 or 40 and click Step Search to trace Express Lanes -> Local.` },
+  'b-tree': { target: 42, stage: 0, splitDone: false, log: `3-level B-Tree (Page-aligned). Search any key to see 3-hop disk traversal.` },
+  'lsm-tree': { wal: [`SET u1=v1`, `SET u2=v1`], mem: { u1: `v1`, u2: `v1` }, sstables: [[{ k: `u0`, v: `init` }, { k: `u1`, v: `old` }]], highlightRead: ``, log: `Writes append to WAL + Memtable in O(1). Try Write, Delete (Tombstone), Flush, or Read!` },
+  'bloom-filter': { bits: Array(16).fill(0), added: [], lastCheck: [], lastWord: ``, status: ``, log: `16-bit switch wall (3 hashes). Add 'apple' & 'banana', then test 'grape' (False Positive!).` }
+};
+
+function initDefaultSimData() {
+  // Pre-seed dict with 2 items
+  simDictOp(`seed`);
+  // Pre-compute skip list path for 42
+  computeSkipPath(42);
+}
+
+// 1. LIST
+function simListOp(op) {
+  const s = SIM.list;
+  const input = document.getElementById(`sim-list-val`);
+  const val = input && input.value.trim() ? Number(input.value) || input.value.trim() : Math.floor(Math.random() * 90 + 10);
+  s.highlightIdx = -1;
+  s.shiftedFrom = -1;
+  if (op === `append`) {
+    if (s.items.length >= 8) { s.log = `Max demo size 8 reached—pop or reset!`; }
+    else {
+      let resized = false;
+      if (s.items.length >= s.cap) { s.cap *= 2; resized = true; }
+      s.items.push(val);
+      s.highlightIdx = s.items.length - 1;
+      s.log = `list.append(${val}) -> O(1)* ${resized ? `(resized capacity to ${s.cap} & copied)` : `wrote into spare tail slot`}.`;
+    }
+  } else if (op === `pop`) {
+    if (!s.items.length) s.log = `Empty list—IndexError on pop()!`;
+    else {
+      const removed = s.items.pop();
+      s.log = `list.pop() removed ${removed} from tail in O(1) — zero items shifted.`;
+    }
+  } else if (op === `insert0`) {
+    if (s.items.length >= 8) { s.log = `Max demo size 8 reached—pop or reset!`; }
+    else {
+      const shifted = s.items.length;
+      if (s.items.length >= s.cap) s.cap *= 2;
+      s.items.unshift(val);
+      s.highlightIdx = 0;
+      s.shiftedFrom = 1;
+      s.log = `list.insert(0, ${val}) -> O(n)! Shifted ${shifted} existing items right by 1 slot.`;
+    }
+  } else if (op === `pop0`) {
+    if (!s.items.length) s.log = `Empty list!`;
+    else {
+      const removed = s.items.shift();
+      s.shiftedFrom = 0;
+      s.log = `list.pop(0) removed ${removed} -> O(n)! Shifted ${s.items.length} remaining items left.`;
+    }
+  } else if (op === `reset`) {
+    s.items = [10, 20, 30, 40]; s.cap = 4;
+    s.log = `Reset to [10, 20, 30, 40] (capacity 4).`;
+  }
+  renderSim(`list`);
+}
+
+function renderListSim(el) {
+  const s = SIM.list;
+  let html = `<div class="mono-label" style="margin-bottom:8px;">Contiguous Memory Buffer · Len=${s.items.length} · Capacity=${s.cap}</div><div class="viz-row">`;
+  for (let i = 0; i < s.cap; i++) {
+    if (i < s.items.length) {
+      let cls = `viz-cell`;
+      if (i === s.highlightIdx) cls += ` viz-cell--active`;
+      else if (s.shiftedFrom >= 0 && i >= s.shiftedFrom) cls += ` viz-cell--shifted`;
+      html += `<div class="${cls}"><span class="viz-cell__idx">[${i}]</span>${escapeHtml(s.items[i])}</div>`;
+    } else {
+      html += `<div class="viz-cell viz-cell--empty"><span class="viz-cell__idx">[${i}]</span>free</div>`;
+    }
+  }
+  html += `</div>`;
+  el.innerHTML = html;
+}
+
+// 2. TUPLE
+function simTupleOp(op) {
+  const s = SIM.tuple;
+  s.mode = op;
+  if (op === `read`) s.log = `t[1] -> 54321 in O(1) direct offset read.`;
+  else if (op === `unpack`) s.log = `x, y, z = t -> x=12345, y=54321, z='hello!' (sequence unpacking).`;
+  else if (op === `mutate`) s.log = `TypeError: 'tuple' object does not support item assignment! Tuple slots are sealed.`;
+  else if (op === `inner`) {
+    if (s.inner.length < 5) s.inner.push(s.inner.length + 1);
+    s.log = `v = ([1, 2, ...], 'ok'): tuple stays fixed, but a mutable list inside CAN change (so v is unhashable!).`;
+  } else if (op === `hash`) {
+    s.log = `hash((10, 20)) works! Immutable tuples of ints/strings are valid dict keys and set members.`;
+  }
+  renderSim(`tuple`);
+}
+
+function renderTupleSim(el) {
+  const s = SIM.tuple;
+  let html = `<div class="mono-label" style="margin-bottom:8px;">Sealed Tuple Slots (Immutable Pointers)</div><div class="viz-row">`;
+  s.items.forEach((v, i) => {
+    const cls = s.mode === `mutate` && i === 0 ? `viz-cell viz-cell--tombstone` : (s.mode === `unpack` || (s.mode === `read` && i === 1) ? `viz-cell viz-cell--active` : `viz-cell`);
+    html += `<div class="${cls}"><span class="viz-cell__idx">t[${i}]</span>${escapeHtml(v)}</div>`;
+  });
+  html += `</div>`;
+  if (s.mode === `inner` || s.mode === `hash`) {
+    html += `<div style="margin-top:10px;padding-top:8px;border-top:1px dashed var(--outline-variant);" class="viz-row">`;
+    html += `<div class="viz-cell ${s.mode === `inner` ? `viz-cell--shifted` : ``}"><span class="viz-cell__idx">v[0] (list inside)</span>[${s.inner.join(`, `)}]</div>`;
+    html += `<div class="viz-cell ${s.mode === `hash` ? `viz-cell--found` : ``}"><span class="viz-cell__idx">key (10, 20)</span>Hashable: YES</div>`;
+    html += `</div>`;
+  }
+  el.innerHTML = html;
+}
+
+// 3. DICT
+function hashKey8(str) {
+  let h = 0;
+  for (let i = 0; i < str.length; i++) h = (h * 31 + str.charCodeAt(i)) % 8;
+  return h;
+}
+
+function simDictOp(op) {
+  const s = SIM.dict;
+  const kEl = document.getElementById(`sim-dict-key`);
+  const vEl = document.getElementById(`sim-dict-val`);
+  const k = kEl ? kEl.value.trim() || `jack` : `jack`;
+  const v = vEl ? vEl.value.trim() || `4098` : `4098`;
+  if (op === `seed`) {
+    s.buckets = Array.from({ length: 8 }, () => []);
+    [[`jack`, `4098`], [`sape`, `4139`]].forEach(([kk, vv]) => {
+      s.buckets[hashKey8(kk)].push({ k: kk, v: vv });
+    });
+    s.hitBucket = -1;
+    s.log = `Pre-loaded 'jack': 4098 and 'sape': 4139. Try adding 'guido' or looking up 'irv'!`;
+  } else if (op === `set`) {
+    const b = hashKey8(k);
+    const existing = s.buckets[b].find(entry => entry.k === k);
+    if (existing) existing.v = v;
+    else s.buckets[b].push({ k, v });
+    s.hitBucket = b;
+    s.log = `d['${k}'] = ${v} -> hash('${k}') % 8 = bucket ${b} -> stored in O(1)*.`;
+  } else if (op === `get`) {
+    const b = hashKey8(k);
+    const found = s.buckets[b].find(entry => entry.k === k);
+    s.hitBucket = b;
+    s.log = found
+      ? `d.get('${k}') -> jumped straight to bucket ${b} -> ${found.v} in O(1)*.`
+      : `d.get('${k}', None) -> checked bucket ${b} -> None (avoided KeyError!).`;
+  } else if (op === `del`) {
+    const b = hashKey8(k);
+    const before = s.buckets[b].length;
+    s.buckets[b] = s.buckets[b].filter(entry => entry.k !== k);
+    s.hitBucket = b;
+    s.log = s.buckets[b].length < before ? `del d['${k}'] removed from bucket ${b} in O(1)*.` : `'${k}' not found in bucket ${b}.`;
+  }
+  renderSim(`dict`);
+}
+
+function renderDictSim(el) {
+  const s = SIM.dict;
+  let html = `<div class="mono-label" style="margin-bottom:8px;">Hash Buckets (0–7) · Sparse Table Keeps Lookups O(1)*</div><div class="viz-bucket-grid">`;
+  s.buckets.forEach((arr, idx) => {
+    const hitCls = idx === s.hitBucket ? ` is-hit` : ``;
+    const content = arr.length ? arr.map(e => `<strong>${escapeHtml(e.k)}</strong>: ${escapeHtml(e.v)}`).join(`<br>`) : `<span style="color:var(--on-surface-variant)">empty</span>`;
+    html += `<div class="viz-bucket${hitCls}"><div class="mono-label">Bucket ${idx}</div><div>${content}</div></div>`;
+  });
+  html += `</div>`;
+  el.innerHTML = html;
+}
+
+// 4. SET
+function simSetOp(op) {
+  const s = SIM.set;
+  if (op === `add-dup`) {
+    s.op = `add-dup`;
+    s.log = `a.add('a') -> 'a' is already hashed in Set A! Duplicate ignored in O(1).`;
+  } else if (op === `add-new`) {
+    if (!s.a.includes(`x`)) s.a.push(`x`);
+    s.op = `add-new`;
+    s.log = `a.add('x') -> hashed 'x' and stored in O(1)*.`;
+  } else if (op === `union`) {
+    s.op = `union`;
+    const u = Array.from(new Set([...s.a, ...s.b]));
+    s.log = `a | b (Union): {${u.join(`, `)}} — all unique items in O(len(a)+len(b)).`;
+  } else if (op === `inter`) {
+    s.op = `inter`;
+    const inter = s.a.filter(x => s.b.includes(x));
+    s.log = `a & b (Intersection): {${inter.join(`, `)}} — iterates smaller set in O(min).`;
+  } else if (op === `diff`) {
+    s.op = `diff`;
+    const diff = s.a.filter(x => !s.b.includes(x));
+    s.log = `a - b (Difference): {${diff.join(`, `)}} — in A but NOT in B.`;
+  } else if (op === `reset`) {
+    s.a = [`a`, `b`, `r`, `c`, `d`]; s.b = [`a`, `l`, `c`, `z`, `m`]; s.op = `none`;
+    s.log = `Reset sets A = set('abracadabra') and B = set('alacazam').`;
+  }
+  renderSim(`set`);
+}
+
+function renderSetSim(el) {
+  const s = SIM.set;
+  const inBoth = x => s.b.includes(x) && s.a.includes(x);
+  const cellCls = (val, isA) => {
+    if (s.op === `union`) return `viz-cell viz-cell--active`;
+    if (s.op === `inter` && inBoth(val)) return `viz-cell viz-cell--found`;
+    if (s.op === `diff` && isA && !s.b.includes(val)) return `viz-cell viz-cell--active`;
+    if (s.op === `add-dup` && isA && val === `a`) return `viz-cell viz-cell--tombstone`;
+    if (s.op === `add-new` && isA && val === `x`) return `viz-cell viz-cell--found`;
+    return `viz-cell`;
+  };
+  let html = `<div style="display:grid;gap:10px;">`;
+  html += `<div><span class="mono-label">Set A (unique, unordered):</span><div class="viz-row" style="margin-top:4px;">${s.a.map(x => `<div class="${cellCls(x, true)}">${escapeHtml(x)}</div>`).join(``)}</div></div>`;
+  html += `<div><span class="mono-label">Set B (unique, unordered):</span><div class="viz-row" style="margin-top:4px;">${s.b.map(x => `<div class="${cellCls(x, false)}">${escapeHtml(x)}</div>`).join(``)}</div></div>`;
+  html += `</div>`;
+  el.innerHTML = html;
+}
+
+// 5. COUNTER
+function simCounterOp(op) {
+  const s = SIM.counter;
+  if (op === `step`) {
+    if (s.idx < s.stream.length) {
+      const tok = s.stream[s.idx++];
+      s.counts[tok] = (s.counts[tok] || 0) + 1;
+      s.log = `Read '${tok}' -> counts['${tok}'] is now ${s.counts[tok]}.`;
+    } else {
+      s.log = `Stream complete! Top ${s.k} via most_common(${s.k}) highlighted in yellow.`;
+    }
+  } else if (op === `all`) {
+    while (s.idx < s.stream.length) {
+      const tok = s.stream[s.idx++];
+      s.counts[tok] = (s.counts[tok] || 0) + 1;
+    }
+    s.log = `Counted all ${s.stream.length} items in O(n). Top ${s.k} highlighted.`;
+  } else if (op === `preset-nums`) {
+    s.stream = [`1`,`1`,`1`,`2`,`2`,`3`]; s.idx = 0; s.counts = {};
+    s.log = `Loaded LeetCode 347 input [1, 1, 1, 2, 2, 3]. Step or Count All!`;
+  } else if (op === `preset-word`) {
+    s.stream = [`m`,`i`,`s`,`s`,`i`,`s`,`s`,`i`,`p`,`p`,`i`]; s.idx = 0; s.counts = {};
+    s.log = `Loaded "mississippi". Step or Count All!`;
+  } else if (op === `k`) {
+    const kEl = document.getElementById(`sim-counter-k`);
+    s.k = kEl ? Math.max(1, Math.min(4, Number(kEl.value) || 2)) : 2;
+    s.log = `Updated k = ${s.k} for most_common(${s.k}).`;
+  }
+  renderSim(`counter`);
+}
+
+function renderCounterSim(el) {
+  const s = SIM.counter;
+  const entries = Object.entries(s.counts).sort((a, b) => b[1] - a[1]);
+  const topKeys = new Set(entries.slice(0, s.k).map(e => e[0]));
+  let html = `<div class="mono-label">Input (${s.idx}/${s.stream.length}): ${s.stream.map((t, i) => i === s.idx - 1 ? `<strong>[${escapeHtml(t)}]</strong>` : escapeHtml(t)).join(` `)}</div>`;
+  html += `<div class="viz-row" style="margin-top:10px;">`;
+  if (!entries.length) {
+    html += `<div class="viz-cell viz-cell--empty">Counter({}) — click Step or Count All</div>`;
+  } else {
+    entries.forEach(([key, cnt]) => {
+      const cls = topKeys.has(key) ? `viz-cell viz-cell--active` : `viz-cell`;
+      html += `<div class="${cls}"><span class="viz-cell__idx">'${escapeHtml(key)}'</span>${cnt}×</div>`;
+    });
+  }
+  html += `</div>`;
+  el.innerHTML = html;
+}
+
+// 6. DEFAULTDICT
+function simDefaultdictOp(op) {
+  const s = SIM.defaultdict;
+  if (op === `toggle`) {
+    s.mode = s.mode === `defaultdict` ? `plain` : `defaultdict`;
+    s.idx = 0; s.data = {};
+    s.log = s.mode === `defaultdict`
+      ? `Switched to defaultdict(list): missing keys auto-create [].`
+      : `Switched to plain dict {}: accessing a missing key raises KeyError!`;
+  } else if (op === `step`) {
+    if (s.idx >= s.pairs.length) {
+      s.log = `All pairs processed! Safe check: 'meat' in d is False (never triggers auto-create).`;
+    } else {
+      const [cat, item] = s.pairs[s.idx++];
+      if (s.mode === `plain` && !s.data[cat]) {
+        s.idx--;
+        s.log = `KeyError: '${cat}'! Plain dict crashed because d['${cat}'] wasn't initialized first.`;
+      } else {
+        const auto = !s.data[cat];
+        if (!s.data[cat]) s.data[cat] = [];
+        s.data[cat].push(item);
+        s.log = `d['${cat}'].append('${item}') -> ${auto ? `auto-initialized [] then appended` : `appended to existing list`}.`;
+      }
+    }
+  } else if (op === `reset`) {
+    s.idx = 0; s.data = {};
+    s.log = `Reset grouping buffer (${s.mode}).`;
+  }
+  renderSim(`defaultdict`);
+}
+
+function renderDefaultdictSim(el) {
+  const s = SIM.defaultdict;
+  const keys = Object.keys(s.data);
+  let html = `<div class="mono-label">Mode: ${s.mode === `defaultdict` ? `defaultdict(list)` : `plain dict {}`} · Next pair: ${s.idx < s.pairs.length ? `('${s.pairs[s.idx][0]}', '${s.pairs[s.idx][1]}')` : `Done`}</div>`;
+  html += `<div class="viz-bucket-grid" style="margin-top:8px;">`;
+  if (!keys.length) {
+    html += `<div class="viz-bucket"><span class="mono-label">Empty</span><div>{}</div></div>`;
+  } else {
+    keys.forEach(k => {
+      html += `<div class="viz-bucket is-hit"><div class="mono-label">'${escapeHtml(k)}'</div><div>[${s.data[k].map(v => `'${escapeHtml(v)}'`).join(`, `)}]</div></div>`;
+    });
+  }
+  html += `</div>`;
+  el.innerHTML = html;
+}
+
+// 7. ORDEREDDICT
+function simOrderedDictOp(op, key) {
+  const s = SIM.ordereddict;
+  if (op === `move` && key) {
+    const idx = s.items.findIndex(([k]) => k === key);
+    if (idx >= 0) {
+      const [item] = s.items.splice(idx, 1);
+      s.items.push(item);
+      s.lastMoved = key;
+      s.log = `od.move_to_end('${key}') -> moved '${key}' to newest tail in O(1).`;
+    } else {
+      s.log = `'${key}' was already popped! Click Reset.`;
+    }
+  } else if (op === `popleft`) {
+    if (!s.items.length) s.log = `Empty OrderedDict!`;
+    else {
+      const [k, v] = s.items.shift();
+      s.lastMoved = ``;
+      s.log = `od.popitem(last=False) -> evicted oldest ('${k}', ${v}) in O(1).`;
+    }
+  } else if (op === `reset`) {
+    s.items = [[`a`,1],[`b`,2],[`c`,3],[`d`,4]]; s.lastMoved = ``;
+    s.log = `Reset OrderedDict([a:1, b:2, c:3, d:4]).`;
+  }
+  renderSim(`ordereddict`);
+}
+
+function renderOrderedDictSim(el) {
+  const s = SIM.ordereddict;
+  let html = `<div class="mono-label" style="margin-bottom:8px;">Oldest (Front) ⇄ Reorderable Doubly Linked Dict ⇄ Newest (Back)</div><div class="viz-row">`;
+  if (!s.items.length) html += `<div class="viz-cell viz-cell--empty">Empty</div>`;
+  s.items.forEach(([k, v], i) => {
+    const cls = k === s.lastMoved ? `viz-cell viz-cell--active` : (i === 0 ? `viz-cell viz-cell--tombstone` : `viz-cell`);
+    html += `<div class="${cls}"><span class="viz-cell__idx">${i === 0 ? `oldest` : (i === s.items.length - 1 ? `newest` : `pos ${i}`)}</span>'${escapeHtml(k)}': ${v}</div>`;
+  });
+  html += `</div>`;
+  el.innerHTML = html;
+}
+
+// 8. DEQUE
+function simDequeOp(op) {
+  const s = SIM.deque;
+  const names = [`Terry`, `Graham`, `Alice`, `Bob`, `Zoe`];
+  const nextName = names[Math.floor(Math.random() * names.length)];
+  s.lastEnd = ``;
+  if (op === `append`) {
+    if (s.maxlen && s.items.length >= 4) s.items.shift();
+    s.items.push(nextName);
+    s.lastEnd = `right`;
+    s.log = `q.append('${nextName}') -> O(1) at right end${s.maxlen ? ` (maxlen=4 dropped oldest on left)` : ``}.`;
+  } else if (op === `appendleft`) {
+    if (s.maxlen && s.items.length >= 4) s.items.pop();
+    s.items.unshift(nextName);
+    s.lastEnd = `left`;
+    s.log = `q.appendleft('${nextName}') -> O(1) at left end (zero shifting!).`;
+  } else if (op === `popleft`) {
+    if (!s.items.length) s.log = `Empty deque!`;
+    else { const out = s.items.shift(); s.log = `q.popleft() -> '${out}' left in O(1) (unlike list.pop(0) O(n)).`; }
+  } else if (op === `pop`) {
+    if (!s.items.length) s.log = `Empty deque!`;
+    else { const out = s.items.pop(); s.log = `q.pop() -> '${out}' left right end in O(1).`; }
+  } else if (op === `rotate`) {
+    if (s.items.length > 1) s.items.unshift(s.items.pop());
+    s.lastEnd = `left`;
+    s.log = `q.rotate(1) -> moved rightmost item to front in O(1).`;
+  } else if (op === `maxlen`) {
+    s.maxlen = !s.maxlen;
+    if (s.maxlen && s.items.length > 4) s.items = s.items.slice(-4);
+    s.log = s.maxlen ? `Ring-buffer mode ON (maxlen=4).` : `Ring-buffer mode OFF (unbounded).`;
+  } else if (op === `reset`) {
+    s.items = [`Eric`, `John`, `Michael`]; s.maxlen = false;
+    s.log = `Reset deque(['Eric', 'John', 'Michael']).`;
+  }
+  renderSim(`deque`);
+}
+
+function renderDequeSim(el) {
+  const s = SIM.deque;
+  let html = `<div class="mono-label" style="margin-bottom:8px;">Left Door O(1) ⇄ Linked 64-Item Blocks ${s.maxlen ? `(maxlen=4 Ring)` : ``} ⇄ Right Door O(1)</div><div class="viz-row">`;
+  if (!s.items.length) html += `<div class="viz-cell viz-cell--empty">deque([])</div>`;
+  s.items.forEach((v, i) => {
+    const isHit = (s.lastEnd === `left` && i === 0) || (s.lastEnd === `right` && i === s.items.length - 1);
+    html += `<div class="viz-cell${isHit ? ` viz-cell--active` : ``}"><span class="viz-cell__idx">${i === 0 ? `q[0]` : (i === s.items.length - 1 ? `q[-1]` : `mid`)}</span>${escapeHtml(v)}</div>`;
+  });
+  html += `</div>`;
+  el.innerHTML = html;
+}
+
+// 9. HEAPQ
+function heapSiftUp(arr, idx) {
+  while (idx > 0) {
+    const p = Math.floor((idx - 1) / 2);
+    if (arr[p] > arr[idx]) { [arr[p], arr[idx]] = [arr[idx], arr[p]]; idx = p; }
+    else break;
+  }
+}
+
+function heapSiftDown(arr, idx) {
+  const n = arr.length;
+  while (true) {
+    let smallest = idx, l = 2 * idx + 1, r = 2 * idx + 2;
+    if (l < n && arr[l] < arr[smallest]) smallest = l;
+    if (r < n && arr[r] < arr[smallest]) smallest = r;
+    if (smallest !== idx) { [arr[idx], arr[smallest]] = [arr[smallest], arr[idx]]; idx = smallest; }
+    else break;
+  }
+}
+
+function simHeapOp(op) {
+  const s = SIM.heapq;
+  const valEl = document.getElementById(`sim-heap-val`);
+  const val = valEl && valEl.value.trim() !== `` ? Number(valEl.value) : Math.floor(Math.random() * 15 + 1);
+  if (op === `push`) {
+    if (s.arr.length >= 11) s.log = `Max 11 nodes for clean tree view—pop or reset!`;
+    else {
+      s.arr.push(val);
+      heapSiftUp(s.arr, s.arr.length - 1);
+      s.highlight = val;
+      s.log = `heappush(h, ${val}) -> sifted up in O(log n). Smallest is now h[0] = ${s.arr[0]}.`;
+    }
+  } else if (op === `pop`) {
+    if (!s.arr.length) s.log = `Empty heap!`;
+    else {
+      const top = s.arr[0];
+      const last = s.arr.pop();
+      if (s.arr.length) { s.arr[0] = last; heapSiftDown(s.arr, 0); }
+      s.highlight = s.arr[0] ?? -1;
+      s.log = `heappop(h) -> popped min ${top}, sifted down in O(log n).`;
+    }
+  } else if (op === `cookie`) {
+    if (s.arr.length && s.arr[0] >= s.k) {
+      s.log = `All cookies already >= ${s.k}! Solved in ${s.ops} ops.`;
+    } else if (s.arr.length < 2) {
+      s.log = `Cannot mix (< 2 cookies left) -> return -1.`;
+    } else {
+      const a = s.arr[0]; let last = s.arr.pop(); s.arr[0] = last; heapSiftDown(s.arr, 0);
+      const b = s.arr[0]; last = s.arr.pop(); if (s.arr.length) { s.arr[0] = last; heapSiftDown(s.arr, 0); }
+      const mixed = a + 2 * b;
+      s.arr.push(mixed); heapSiftUp(s.arr, s.arr.length - 1);
+      s.ops++;
+      s.highlight = mixed;
+      s.log = `Mix #${s.ops}: popped ${a} & ${b} -> pushed ${a} + 2×${b} = ${mixed}. Min is now ${s.arr[0]}.`;
+    }
+  } else if (op === `reset`) {
+    s.arr = [1, 2, 3, 9, 10, 12]; s.ops = 0; s.highlight = 1;
+    s.log = `Reset Jesse & Cookies heap [1, 2, 3, 9, 10, 12] (target sweetness k=7).`;
+  }
+  renderSim(`heapq`);
+}
+
+function renderHeapSim(el) {
+  const s = SIM.heapq;
+  const coords = [
+    [220, 28],
+    [120, 78], [320, 78],
+    [70, 128], [170, 128], [270, 128], [370, 128],
+    [45, 172], [95, 172], [145, 172], [195, 172]
+  ];
+  let svg = `<svg viewBox="0 0 440 192" style="width:100%;max-width:440px;height:auto;display:block;" role="img" aria-label="Binary Min-Heap Tree">`;
+  for (let i = 1; i < Math.min(s.arr.length, coords.length); i++) {
+    const p = Math.floor((i - 1) / 2);
+    svg += `<line x1="${coords[p][0]}" y1="${coords[p][1]}" x2="${coords[i][0]}" y2="${coords[i][1]}" stroke="var(--outline)" stroke-width="2"/>`;
+  }
+  for (let i = 0; i < Math.min(s.arr.length, coords.length); i++) {
+    const [x, y] = coords[i];
+    const fill = i === 0 ? `var(--primary-container)` : (s.arr[i] === s.highlight ? `var(--positive-bg)` : `var(--surface-container-low)`);
+    svg += `<circle cx="${x}" cy="${y}" r="17" fill="${fill}" stroke="var(--outline)" stroke-width="2.5"/>`;
+    svg += `<text x="${x}" y="${y + 4}" font-family="Space Mono, monospace" font-size="12" font-weight="700" fill="var(--on-surface)" text-anchor="middle">${s.arr[i]}</text>`;
+  }
+  svg += `</svg>`;
+  const arrView = `<div class="mono-label" style="margin-top:6px;">List storage: [${s.arr.join(`, `)}] · h[0] = ${s.arr[0] ?? `empty`}</div>`;
+  el.innerHTML = svg + arrView;
+}
+
+// 10. BISECT
+function simBisectOp(op) {
+  const s = SIM.bisect;
+  const tEl = document.getElementById(`sim-bisect-target`);
+  if (op === `left` || op === `right`) {
+    const newT = tEl ? Number(tEl.value) || 20 : 20;
+    if (s.mode !== op || s.target !== newT || s.done) {
+      s.target = newT; s.mode = op; s.low = 0; s.high = s.arr.length; s.mid = -1; s.done = false;
+    }
+    if (s.low < s.high) {
+      s.mid = Math.floor((s.low + s.high) / 2);
+      const val = s.arr[s.mid];
+      if (s.mode === `left` ? val < s.target : val <= s.target) {
+        s.log = `mid=${s.mid} (val=${val}): move low -> ${s.mid + 1}.`;
+        s.low = s.mid + 1;
+      } else {
+        s.log = `mid=${s.mid} (val=${val}): move high -> ${s.mid}.`;
+        s.high = s.mid;
+      }
+      if (s.low >= s.high) {
+        s.done = true;
+        s.log += ` Done! bisect_${s.mode}(${s.target}) = index ${s.low}.`;
+      }
+    }
+  } else if (op === `insort`) {
+    const newT = tEl ? Number(tEl.value) || 25 : 25;
+    if (s.arr.length >= 10) s.log = `Max 10 demo items—click Reset!`;
+    else {
+      let lo = 0, hi = s.arr.length;
+      while (lo < hi) { const m = (lo + hi) >> 1; if (s.arr[m] <= newT) lo = m + 1; else hi = m; }
+      s.arr.splice(lo, 0, newT);
+      s.low = lo; s.high = lo; s.mid = lo; s.done = true;
+      s.log = `insort(${newT}): binary-searched index ${lo} in O(log n), then shifted ${s.arr.length - 1 - lo} items right in O(n).`;
+    }
+  } else if (op === `reset`) {
+    s.arr = [10, 20, 20, 30, 45, 60, 80]; s.low = 0; s.high = 7; s.mid = -1; s.done = false;
+    s.log = `Reset sorted list [10, 20, 20, 30, 45, 60, 80].`;
+  }
+  renderSim(`bisect`);
+}
+
+function renderBisectSim(el) {
+  const s = SIM.bisect;
+  let html = `<div class="mono-label" style="margin-bottom:8px;">Range [${s.low}, ${s.high}) · Target = ${s.target} · Mode: bisect_${s.mode}</div><div class="viz-row">`;
+  s.arr.forEach((v, i) => {
+    let cls = `viz-cell`;
+    if (s.done && i === s.low) cls += ` viz-cell--found`;
+    else if (i === s.mid) cls += ` viz-cell--active`;
+    else if (i < s.low || i >= s.high) cls += ` viz-cell--empty`;
+    html += `<div class="${cls}"><span class="viz-cell__idx">[${i}]${i === s.low ? ` L` : ``}${i === s.mid ? ` M` : ``}</span>${v}</div>`;
+  });
+  if (s.done && s.low === s.arr.length) {
+    html += `<div class="viz-cell viz-cell--found"><span class="viz-cell__idx">[${s.low}]</span>end</div>`;
+  }
+  html += `</div>`;
+  el.innerHTML = html;
+}
+
+// 11. CONSISTENT HASHING
+function findRingOwner(servers, angle) {
+  const sorted = [...servers].sort((a, b) => a.angle - b.angle);
+  for (const srv of sorted) {
+    if (srv.angle >= angle) return srv.name;
+  }
+  return sorted[0].name;
+}
+
+function simHashRingOp(op) {
+  const s = SIM[`consistent-hashing`];
+  const before = {};
+  s.keys.forEach(k => { before[k.name] = findRingOwner(s.servers, k.angle); });
+
+  if (op === `add-s4`) {
+    if (!s.servers.find(x => x.name === `S4`)) {
+      s.servers.push({ name: `S4`, angle: 90 });
+      s.movedKeys = s.keys.filter(k => findRingOwner(s.servers, k.angle) !== before[k.name]).map(k => k.name);
+      s.log = `Added Server S4 at 90°. Only [${s.movedKeys.join(`, `) || `none`}] (${s.movedKeys.length}/${s.keys.length} keys) moved!`;
+    }
+  } else if (op === `remove-s2`) {
+    if (s.servers.find(x => x.name === `S2`)) {
+      s.servers = s.servers.filter(x => x.name !== `S2`);
+      s.movedKeys = s.keys.filter(k => findRingOwner(s.servers, k.angle) !== before[k.name]).map(k => k.name);
+      s.log = `Removed S2 (150°). Only S2's keys [${s.movedKeys.join(`, `)}] walked clockwise to next server!`;
+    }
+  } else if (op === `reset`) {
+    s.servers = [{ name: `S1`, angle: 30 }, { name: `S2`, angle: 150 }, { name: `S3`, angle: 270 }];
+    s.movedKeys = [];
+    s.log = `Reset 3 servers (S1:30°, S2:150°, S3:270°) and 6 keys.`;
+  }
+  renderSim(`consistent-hashing`);
+}
+
+function renderHashRingSim(el) {
+  const s = SIM[`consistent-hashing`];
+  const cx = 140, cy = 105, r = 74;
+  let svg = `<svg viewBox="0 0 420 210" style="width:100%;max-width:420px;height:auto;display:block;" role="img" aria-label="Consistent Hashing Ring">`;
+  svg += `<circle cx="${cx}" cy="${cy}" r="${r}" fill="none" stroke="var(--outline)" stroke-width="3"/>`;
+  svg += `<text x="${cx}" y="${cy + 4}" font-family="Space Mono, monospace" font-size="11" fill="var(--on-surface-variant)" text-anchor="middle">0°–360°</text>`;
+
+  s.keys.forEach(k => {
+    const rad = (k.angle - 90) * Math.PI / 180;
+    const x = cx + (r - 14) * Math.cos(rad), y = cy + (r - 14) * Math.sin(rad);
+    const moved = s.movedKeys.includes(k.name);
+    svg += `<circle cx="${x}" cy="${y}" r="8" fill="${moved ? `var(--secondary)` : `var(--surface-container-low)`}" stroke="var(--outline)" stroke-width="2"/>`;
+    svg += `<text x="${x}" y="${y + 3}" font-family="Space Mono, monospace" font-size="8" font-weight="700" fill="var(--on-surface)" text-anchor="middle">${k.name}</text>`;
+  });
+
+  s.servers.forEach(srv => {
+    const rad = (srv.angle - 90) * Math.PI / 180;
+    const x = cx + (r + 12) * Math.cos(rad), y = cy + (r + 12) * Math.sin(rad);
+    svg += `<rect x="${x - 14}" y="${y - 11}" width="28" height="22" rx="4" fill="var(--primary)" stroke="var(--outline)" stroke-width="2"/>`;
+    svg += `<text x="${x}" y="${y + 4}" font-family="Space Mono, monospace" font-size="10" font-weight="700" fill="var(--on-primary)" text-anchor="middle">${srv.name}</text>`;
+  });
+
+  // Mapping legend on right
+  s.keys.forEach((k, idx) => {
+    const owner = findRingOwner(s.servers, k.angle);
+    const moved = s.movedKeys.includes(k.name);
+    const y = 38 + idx * 26;
+    svg += `<text x="265" y="${y}" font-family="Space Mono, monospace" font-size="11" fill="${moved ? `var(--tertiary)` : `var(--on-surface)`}" font-weight="${moved ? `700` : `400`}">${k.name} (${k.angle}°) → ${owner}${moved ? ` (moved!)` : ``}</text>`;
+  });
+  svg += `</svg>`;
+  el.innerHTML = svg;
+}
+
+// 12. LRU CACHE
+function simLruOp(op, key) {
+  const s = SIM[`lru-cache`];
+  s.evicted = ``;
+  if (op === `get`) {
+    const idx = s.list.findIndex(x => x.k === key);
+    if (idx >= 0) {
+      const [node] = s.list.splice(idx, 1);
+      s.list.unshift(node);
+      s.lastKey = key;
+      s.log = `get('${key}') -> HIT! Unlinked in O(1) and moved '${key}' to MRU head.`;
+    } else {
+      s.lastKey = ``;
+      s.log = `get('${key}') -> -1 (Cache MISS).`;
+    }
+  } else if (op === `put`) {
+    const val = Math.floor(Math.random() * 90 + 10);
+    const idx = s.list.findIndex(x => x.k === key);
+    if (idx >= 0) {
+      const [node] = s.list.splice(idx, 1);
+      node.v = val;
+      s.list.unshift(node);
+      s.lastKey = key;
+      s.log = `put('${key}', ${val}) -> updated & promoted to MRU head in O(1).`;
+    } else {
+      s.list.unshift({ k: key, v: val });
+      s.lastKey = key;
+      if (s.list.length > s.cap) {
+        const drop = s.list.pop();
+        s.evicted = drop.k;
+        s.log = `put('${key}', ${val}) -> full! Evicted LRU tail '${drop.k}' & deleted from dict in O(1).`;
+      } else {
+        s.log = `put('${key}', ${val}) -> added at MRU head.`;
+      }
+    }
+  } else if (op === `reset`) {
+    s.list = [{ k: `A`, v: 10 }, { k: `B`, v: 20 }, { k: `C`, v: 30 }];
+    s.lastKey = ``; s.evicted = ``;
+    s.log = `Reset Capacity-3 Cache: MRU [A, B, C] LRU.`;
+  }
+  renderSim(`lru-cache`);
+}
+
+function renderLruSim(el) {
+  const s = SIM[`lru-cache`];
+  let html = `<div style="display:grid;gap:10px;">`;
+  html += `<div class="mono-label">1. Hash Map (O(1) key → node): { ${s.list.map(x => `'${x.k}': ptr(${x.k})`).join(`, `)} }</div>`;
+  html += `<div class="mono-label">2. Doubly Linked List (MRU Head ⇄ Tail LRU):</div>`;
+  html += `<div class="viz-row">`;
+  s.list.forEach((n, i) => {
+    const cls = n.k === s.lastKey ? `viz-cell viz-cell--active` : (i === s.list.length - 1 ? `viz-cell viz-cell--tombstone` : `viz-cell`);
+    html += `<div class="${cls}"><span class="viz-cell__idx">${i === 0 ? `MRU` : (i === s.list.length - 1 ? `LRU` : `mid`)}</span>${n.k}:${n.v}</div>`;
+    if (i < s.list.length - 1) html += `<span class="mono-label">⇄</span>`;
+  });
+  if (s.evicted) html += `<span class="stamp stamp--outline" style="color:var(--error);border-color:var(--error);">Evicted: ${s.evicted}</span>`;
+  html += `</div></div>`;
+  el.innerHTML = html;
+}
+
+// 13. SKIP LIST
+function computeSkipPath(target) {
+  const s = SIM[`skip-list`];
+  s.target = target;
+  s.stepIdx = 0;
+  const path = [];
+  let curVal = -1; // HEAD
+  for (let lvl = 0; lvl < 4; lvl++) {
+    const row = s.levels[lvl];
+    path.push({ lvl, val: curVal, action: `At Level ${3 - lvl} (${curVal < 0 ? `HEAD` : curVal})` });
+    for (const v of row) {
+      if (v > curVal && v <= target) {
+        curVal = v;
+        path.push({ lvl, val: curVal, action: `Leap right to ${v} (<= ${target})` });
+        if (v === target) break;
+      }
+    }
+    if (curVal === target && lvl === 3) break;
+  }
+  s.path = path;
+}
+
+function simSkipOp(op) {
+  const s = SIM[`skip-list`];
+  const tEl = document.getElementById(`sim-skip-target`);
+  const tgt = tEl ? Number(tEl.value) : 42;
+  if (op === `target`) {
+    computeSkipPath(tgt);
+    s.log = `Target set to ${tgt}. Click Step Search to trace express lanes!`;
+  } else if (op === `step`) {
+    if (s.target !== tgt) computeSkipPath(tgt);
+    if (s.stepIdx < s.path.length - 1) {
+      s.stepIdx++;
+      const cur = s.path[s.stepIdx];
+      s.log = `${cur.action} — ${cur.val === s.target && cur.lvl === 3 ? `FOUND ${s.target} in ${s.stepIdx} hops!` : `scanning…`}`;
+    } else {
+      const last = s.path[s.path.length - 1];
+      s.log = `Reached ${last.val === s.target ? `target ${s.target}!` : `end (${last.val} != ${s.target}, not found)`} in ${s.stepIdx} steps.`;
+    }
+  } else if (op === `reset`) {
+    computeSkipPath(tgt);
+    s.log = `Reset Skip List traversal at Level 3 HEAD.`;
+  }
+  renderSim(`skip-list`);
+}
+
+function renderSkipSim(el) {
+  const s = SIM[`skip-list`];
+  const cur = s.path[s.stepIdx] || { lvl: 0, val: -1 };
+  let html = `<div style="display:grid;gap:6px;">`;
+  s.levels.forEach((row, lvlIdx) => {
+    const label = `L${3 - lvlIdx}`;
+    const isCurLvl = cur.lvl === lvlIdx;
+    html += `<div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;">`;
+    html += `<span class="mono-label" style="width:26px;">${label}</span>`;
+    html += `<span class="viz-cell${isCurLvl && cur.val === -1 ? ` viz-cell--active` : ``}" style="min-width:44px;padding:3px 6px;font-size:0.75rem;">HEAD</span>`;
+    row.forEach(v => {
+      const active = isCurLvl && cur.val === v;
+      const found = active && v === s.target && lvlIdx === 3;
+      const cls = found ? `viz-cell viz-cell--found` : (active ? `viz-cell viz-cell--active` : `viz-cell`);
+      html += `<span style="color:var(--on-surface-variant);font-size:0.7rem;">→</span><span class="${cls}" style="min-width:34px;padding:3px 6px;font-size:0.75rem;">${v}</span>`;
+    });
+    html += `</div>`;
+  });
+  html += `</div>`;
+  el.innerHTML = html;
+}
+
+// 14. B-TREE
+function simBTreeOp(op) {
+  const s = SIM[`b-tree`];
+  const tEl = document.getElementById(`sim-btree-target`);
+  const tgt = tEl ? Number(tEl.value) : 42;
+  if (op === `step`) {
+    if (s.target !== tgt) { s.target = tgt; s.stage = 0; }
+    s.stage = (s.stage % 3) + 1;
+    if (s.stage === 1) s.log = `Hop 1 (Root Page): Loaded [30 | 60]. ${tgt < 30 ? `${tgt} < 30 → left child` : (tgt < 60 ? `30 ≤ ${tgt} < 60 → middle child` : `${tgt} ≥ 60 → right child`)}.`;
+    else if (s.stage === 2) s.log = `Hop 2 (Internal Page): Binary-searched keys in RAM inside that 16 KB page → chose leaf pointer.`;
+    else s.log = `Hop 3 (Leaf Page): Found ${tgt} in just 3 disk page reads (even with millions of rows!).`;
+  } else if (op === `split`) {
+    s.splitDone = !s.splitDone;
+    s.log = s.splitDone ? `Node Overflow Demo: Leaf page split & median key promoted up—tree stays 100% balanced!` : `Reset B-Tree to 3 balanced levels.`;
+  } else if (op === `reset`) {
+    s.stage = 0; s.splitDone = false;
+    s.log = `Reset B-Tree. Pick a key and step through 3-hop page search.`;
+  }
+  renderSim(`b-tree`);
+}
+
+function renderBTreeSim(el) {
+  const s = SIM[`b-tree`];
+  const tgt = s.target;
+  const branch = tgt < 30 ? 0 : (tgt < 60 ? 1 : 2);
+  let svg = `<svg viewBox="0 0 460 190" style="width:100%;max-width:460px;height:auto;display:block;" role="img" aria-label="3-Level B-Tree Pages">`;
+  // Edges
+  svg += `<line x1="230" y1="38" x2="85" y2="85" stroke="${s.stage >= 2 && branch === 0 ? `var(--tertiary)` : `var(--outline)`}" stroke-width="${s.stage >= 2 && branch === 0 ? `3` : `1.5`}"/>`;
+  svg += `<line x1="230" y1="38" x2="230" y2="85" stroke="${s.stage >= 2 && branch === 1 ? `var(--tertiary)` : `var(--outline)`}" stroke-width="${s.stage >= 2 && branch === 1 ? `3` : `1.5`}"/>`;
+  svg += `<line x1="230" y1="38" x2="375" y2="85" stroke="${s.stage >= 2 && branch === 2 ? `var(--tertiary)` : `var(--outline)`}" stroke-width="${s.stage >= 2 && branch === 2 ? `3` : `1.5`}"/>`;
+
+  // Root
+  svg += `<rect x="175" y="14" width="110" height="28" rx="4" fill="${s.stage >= 1 ? `var(--primary-container)` : `var(--surface-container-low)`}" stroke="var(--outline)" stroke-width="2"/>`;
+  svg += `<text x="230" y="33" font-family="Space Mono, monospace" font-size="12" font-weight="700" fill="var(--on-surface)" text-anchor="middle">30  |  60</text>`;
+
+  // Level 2
+  const l2 = [`10 | 20`, `38 | 48`, `68 | 82`];
+  [85, 230, 375].forEach((x, idx) => {
+    const active = s.stage >= 2 && branch === idx;
+    svg += `<line x1="${x}" y1="113" x2="${x}" y2="142" stroke="${s.stage === 3 && branch === idx ? `var(--tertiary)` : `var(--outline)`}" stroke-width="${s.stage === 3 && branch === idx ? `3` : `1.5`}"/>`;
+    svg += `<rect x="${x - 52}" y="85" width="104" height="28" rx="4" fill="${active ? `var(--primary-container)` : `var(--surface-container-low)`}" stroke="var(--outline)" stroke-width="2"/>`;
+    svg += `<text x="${x}" y="104" font-family="Space Mono, monospace" font-size="11" font-weight="700" fill="var(--on-surface)" text-anchor="middle">${l2[idx]}</text>`;
+  });
+
+  // Level 3 Leaves
+  const leaves = [`12, 15, 24`, s.splitDone ? `42,45 | 51` : `35, 42, 55`, `65, 74, 88`];
+  [85, 230, 375].forEach((x, idx) => {
+    const hit = s.stage === 3 && branch === idx;
+    svg += `<rect x="${x - 62}" y="142" width="124" height="32" rx="4" fill="${hit ? `var(--positive-bg)` : `var(--surface-container-low)`}" stroke="${hit ? `var(--positive)` : `var(--outline)`}" stroke-width="2"/>`;
+    svg += `<text x="${x}" y="162" font-family="Space Mono, monospace" font-size="11" font-weight="700" fill="var(--on-surface)" text-anchor="middle">${leaves[idx]}</text>`;
+  });
+  svg += `</svg>`;
+  el.innerHTML = svg;
+}
+
+// 15. LSM TREE
+function simLsmOp(op) {
+  const s = SIM[`lsm-tree`];
+  const kEl = document.getElementById(`sim-lsm-key`);
+  const vEl = document.getElementById(`sim-lsm-val`);
+  const k = kEl ? kEl.value.trim() || `u1` : `u1`;
+  const v = vEl ? vEl.value.trim() || `v2` : `v2`;
+  s.highlightRead = ``;
+
+  if (op === `write`) {
+    s.wal.push(`SET ${k}=${v}`);
+    if (s.wal.length > 4) s.wal.shift();
+    s.mem[k] = v;
+    s.log = `WAL appended first, then memtable['${k}'] = '${v}' in O(1) seq speed.`;
+    if (Object.keys(s.mem).length >= 4) {
+      simLsmOp(`flush`);
+      return;
+    }
+  } else if (op === `delete`) {
+    s.wal.push(`DEL ${k} (TOMB)`);
+    if (s.wal.length > 4) s.wal.shift();
+    s.mem[k] = `TOMBSTONE`;
+    s.log = `Delete('${k}') wrote a TOMBSTONE—old SSTable copies stay until compaction!`;
+  } else if (op === `flush`) {
+    const entries = Object.keys(s.mem).sort().map(kk => ({ k: kk, v: s.mem[kk] }));
+    if (!entries.length) { s.log = `Memtable is empty—nothing to flush.`; }
+    else {
+      s.sstables.push(entries);
+      s.mem = {};
+      s.log = `Flushed Memtable sequentially to new immutable SSTable #${s.sstables.length}.`;
+    }
+  } else if (op === `read`) {
+    if (k in s.mem) {
+      s.highlightRead = `mem:${k}`;
+      s.log = `Read('${k}'): Found in RAM Memtable -> ${s.mem[k] === `TOMBSTONE` ? `Deleted (Tombstone)` : s.mem[k]}!`;
+    } else {
+      let found = null, foundIdx = -1;
+      for (let i = s.sstables.length - 1; i >= 0; i--) {
+        const hit = s.sstables[i].find(e => e.k === k);
+        if (hit) { found = hit.v; foundIdx = i; break; }
+      }
+      if (found !== null) {
+        s.highlightRead = `sst:${foundIdx}:${k}`;
+        s.log = `Read('${k}'): Bloom filter skipped misses; found in SSTable #${foundIdx + 1} -> ${found === `TOMBSTONE` ? `Deleted` : found}.`;
+      } else {
+        s.log = `Read('${k}'): Bloom filters skipped all ${s.sstables.length} SSTables -> Key not found (0 disk seeks!).`;
+      }
+    }
+  } else if (op === `compact`) {
+    const merged = {};
+    s.sstables.forEach(sst => sst.forEach(e => { merged[e.k] = e.v; }));
+    const clean = Object.keys(merged).sort().filter(kk => merged[kk] !== `TOMBSTONE`).map(kk => ({ k: kk, v: merged[kk] }));
+    s.sstables = clean.length ? [clean] : [];
+    s.log = `Compaction merged all SSTables, dropped dead versions & tombstones -> 1 clean SSTable!`;
+  }
+  renderSim(`lsm-tree`);
+}
+
+function renderLsmSim(el) {
+  const s = SIM[`lsm-tree`];
+  let html = `<div style="display:grid;gap:8px;">`;
+  html += `<div class="mono-label">WAL (Disk Append): ${s.wal.join(` → `)}</div>`;
+  html += `<div><span class="mono-label">Memtable (RAM Sorted): </span>`;
+  const memKeys = Object.keys(s.mem).sort();
+  html += `<div class="viz-row" style="margin-top:4px;">`;
+  if (!memKeys.length) html += `<div class="viz-cell viz-cell--empty">empty</div>`;
+  memKeys.forEach(k => {
+    const v = s.mem[k];
+    const cls = v === `TOMBSTONE` ? `viz-cell viz-cell--tombstone` : (s.highlightRead === `mem:${k}` ? `viz-cell viz-cell--found` : `viz-cell viz-cell--active`);
+    html += `<div class="${cls}"><span class="viz-cell__idx">${escapeHtml(k)}</span>${v === `TOMBSTONE` ? `DEL` : escapeHtml(v)}</div>`;
+  });
+  html += `</div></div>`;
+
+  html += `<div><span class="mono-label">Immutable SSTables on Disk (${s.sstables.length}, newest checked first):</span>`;
+  html += `<div style="display:grid;gap:6px;margin-top:4px;">`;
+  s.sstables.slice().reverse().forEach((sst, revIdx) => {
+    const realIdx = s.sstables.length - 1 - revIdx;
+    html += `<div class="viz-bucket${s.highlightRead.startsWith(`sst:${realIdx}:`) ? ` is-hit` : ``}"><span class="mono-label">SSTable #${realIdx + 1} [Bloom] </span> ${sst.map(e => `${escapeHtml(e.k)}:${e.v === `TOMBSTONE` ? `DEL` : escapeHtml(e.v)}`).join(` · `)}</div>`;
+  });
+  html += `</div></div></div>`;
+  el.innerHTML = html;
+}
+
+// 16. BLOOM FILTER
+function bloomHashes(word) {
+  // Deterministic 3-hash positions in [0..15] engineered so 'apple'+'banana' collide on 'grape'!
+  const presets = {
+    apple: [1, 5, 11],
+    banana: [3, 9, 14],
+    grape: [1, 9, 11],   // Intentional false positive when apple + banana are added!
+    kiwi: [2, 7, 13],
+    melon: [0, 5, 15]
+  };
+  if (presets[word]) return presets[word];
+  let h1 = 0, h2 = 0, h3 = 0;
+  for (let i = 0; i < word.length; i++) {
+    const c = word.charCodeAt(i);
+    h1 = (h1 * 7 + c) % 16;
+    h2 = (h2 * 13 + c + 3) % 16;
+    h3 = (h3 * 29 + c + 7) % 16;
+  }
+  return [h1, h2, h3];
+}
+
+function simBloomOp(op) {
+  const s = SIM[`bloom-filter`];
+  const wEl = document.getElementById(`sim-bloom-word`);
+  const word = (wEl ? wEl.value.trim().toLowerCase() : `apple`) || `apple`;
+  if (op === `add`) {
+    const pos = bloomHashes(word);
+    pos.forEach(p => { s.bits[p] = 1; });
+    if (!s.added.includes(word)) s.added.push(word);
+    s.lastCheck = pos; s.lastWord = word; s.status = `added`;
+    s.log = `Added '${word}' -> flipped bits [${pos.join(`, `)}] to 1 in O(k).`;
+  } else if (op === `check`) {
+    const pos = bloomHashes(word);
+    const allOne = pos.every(p => s.bits[p] === 1);
+    s.lastCheck = pos; s.lastWord = word;
+    if (!allOne) {
+      s.status = `no`;
+      s.log = `Check '${word}' -> bits [${pos.join(`, `)}] include a 0 -> DEFINITELY NOT in set!`;
+    } else if (s.added.includes(word)) {
+      s.status = `yes`;
+      s.log = `Check '${word}' -> all bits [${pos.join(`, `)}] are 1 -> Probably IN set (True Positive).`;
+    } else {
+      s.status = `fp`;
+      s.log = `Check '${word}' -> bits [${pos.join(`, `)}] are ALL 1 from other words -> FALSE POSITIVE!`;
+    }
+  } else if (op === `reset`) {
+    s.bits = Array(16).fill(0); s.added = []; s.lastCheck = []; s.status = ``;
+    s.log = `Cleared all 16 switches to 0. Add 'apple' & 'banana', then check 'grape'!`;
+  }
+  renderSim(`bloom-filter`);
+}
+
+function renderBloomSim(el) {
+  const s = SIM[`bloom-filter`];
+  const fpr = Math.pow(1 - Math.exp((-3 * s.added.length) / 16), 3) * 100;
+  let html = `<div class="mono-label" style="margin-bottom:8px;">16-Bit Switch Array · Added: [${s.added.join(`, `) || `none`}] · Est. FPR: ${fpr.toFixed(1)}%</div>`;
+  html += `<div class="viz-row">`;
+  s.bits.forEach((b, idx) => {
+    const touched = s.lastCheck.includes(idx);
+    let cls = `viz-cell`;
+    if (touched && b === 1) cls += s.status === `fp` ? ` viz-cell--tombstone` : ` viz-cell--active`;
+    else if (touched && b === 0) cls += ` viz-cell--shifted`;
+    else if (b === 1) cls += ` viz-cell--found`;
+    html += `<div class="${cls}" style="min-width:34px;padding:4px 6px;"><span class="viz-cell__idx">${idx}</span>${b}</div>`;
+  });
+  html += `</div>`;
+  el.innerHTML = html;
+}
+
+// =========================================================================
+// 5. SIMULATOR CONTROLS HTML BUILDER
+// =========================================================================
+function buildSimControls(id) {
+  switch (id) {
+    case `list`:
+      return `
+        <div class="sim-field"><label for="sim-list-val">Value</label><input id="sim-list-val" class="sim-input" type="text" value="99"></div>
+        <button type="button" class="btn btn--secondary btn--sm" onclick="simListOp('append')">append() O(1)*</button>
+        <button type="button" class="btn btn--ghost btn--sm" onclick="simListOp('pop')">pop() O(1)</button>
+        <button type="button" class="btn btn--primary btn--sm" onclick="simListOp('insert0')">insert(0) O(n)</button>
+        <button type="button" class="btn btn--ghost btn--sm" onclick="simListOp('pop0')">pop(0) O(n)</button>
+        <button type="button" class="btn btn--ghost btn--sm" onclick="simListOp('reset')">Reset</button>`;
+    case `tuple`:
+      return `
+        <button type="button" class="btn btn--secondary btn--sm" onclick="simTupleOp('read')">Read t[1]</button>
+        <button type="button" class="btn btn--ghost btn--sm" onclick="simTupleOp('unpack')">Unpack x,y,z</button>
+        <button type="button" class="btn btn--primary btn--sm" onclick="simTupleOp('mutate')">Try t[0] = 99</button>
+        <button type="button" class="btn btn--ghost btn--sm" onclick="simTupleOp('inner')">Mutate Inner List</button>
+        <button type="button" class="btn btn--ghost btn--sm" onclick="simTupleOp('hash')">Dict Key Check</button>`;
+    case `dict`:
+      return `
+        <div class="sim-field"><label for="sim-dict-key">Key</label><input id="sim-dict-key" class="sim-input" type="text" value="guido"></div>
+        <div class="sim-field"><label for="sim-dict-val">Value</label><input id="sim-dict-val" class="sim-input" type="text" value="4127"></div>
+        <button type="button" class="btn btn--secondary btn--sm" onclick="simDictOp('set')">d[k] = v</button>
+        <button type="button" class="btn btn--blue btn--sm" onclick="simDictOp('get')">d.get(k)</button>
+        <button type="button" class="btn btn--ghost btn--sm" onclick="simDictOp('del')">del d[k]</button>
+        <button type="button" class="btn btn--ghost btn--sm" onclick="simDictOp('seed')">Reset</button>`;
+    case `set`:
+      return `
+        <button type="button" class="btn btn--primary btn--sm" onclick="simSetOp('add-dup')">a.add('a') (Dup)</button>
+        <button type="button" class="btn btn--secondary btn--sm" onclick="simSetOp('add-new')">a.add('x')</button>
+        <button type="button" class="btn btn--ghost btn--sm" onclick="simSetOp('union')">Union |</button>
+        <button type="button" class="btn btn--ghost btn--sm" onclick="simSetOp('inter')">Intersect &amp;</button>
+        <button type="button" class="btn btn--ghost btn--sm" onclick="simSetOp('diff')">Diff -</button>
+        <button type="button" class="btn btn--ghost btn--sm" onclick="simSetOp('reset')">Reset</button>`;
+    case `counter`:
+      return `
+        <div class="sim-field"><label for="sim-counter-k">Top k</label><input id="sim-counter-k" class="sim-input" type="number" min="1" max="4" value="2" onchange="simCounterOp('k')"></div>
+        <button type="button" class="btn btn--secondary btn--sm" onclick="simCounterOp('step')">Step Token</button>
+        <button type="button" class="btn btn--blue btn--sm" onclick="simCounterOp('all')">Count All</button>
+        <button type="button" class="btn btn--ghost btn--sm" onclick="simCounterOp('preset-nums')">[1,1,1,2,2,3]</button>
+        <button type="button" class="btn btn--ghost btn--sm" onclick="simCounterOp('preset-word')">"mississippi"</button>`;
+    case `defaultdict`:
+      return `
+        <button type="button" class="btn btn--secondary btn--sm" onclick="simDefaultdictOp('step')">Step Next Pair</button>
+        <button type="button" class="btn btn--primary btn--sm" onclick="simDefaultdictOp('toggle')">Toggle: defaultdict vs dict</button>
+        <button type="button" class="btn btn--ghost btn--sm" onclick="simDefaultdictOp('reset')">Reset</button>`;
+    case `ordereddict`:
+      return `
+        <button type="button" class="btn btn--secondary btn--sm" onclick="simOrderedDictOp('move', 'a')">move_to_end('a')</button>
+        <button type="button" class="btn btn--secondary btn--sm" onclick="simOrderedDictOp('move', 'b')">move_to_end('b')</button>
+        <button type="button" class="btn btn--primary btn--sm" onclick="simOrderedDictOp('popleft')">popitem(last=False)</button>
+        <button type="button" class="btn btn--ghost btn--sm" onclick="simOrderedDictOp('reset')">Reset</button>`;
+    case `deque`:
+      return `
+        <button type="button" class="btn btn--secondary btn--sm" onclick="simDequeOp('appendleft')">appendleft() O(1)</button>
+        <button type="button" class="btn btn--secondary btn--sm" onclick="simDequeOp('append')">append() O(1)</button>
+        <button type="button" class="btn btn--blue btn--sm" onclick="simDequeOp('popleft')">popleft() O(1)</button>
+        <button type="button" class="btn btn--ghost btn--sm" onclick="simDequeOp('rotate')">rotate(1)</button>
+        <button type="button" class="btn btn--ghost btn--sm" onclick="simDequeOp('maxlen')">Toggle maxlen=4</button>
+        <button type="button" class="btn btn--ghost btn--sm" onclick="simDequeOp('reset')">Reset</button>`;
+    case `heapq`:
+      return `
+        <div class="sim-field"><label for="sim-heap-val">Val</label><input id="sim-heap-val" class="sim-input" type="number" value="4"></div>
+        <button type="button" class="btn btn--secondary btn--sm" onclick="simHeapOp('push')">heappush()</button>
+        <button type="button" class="btn btn--ghost btn--sm" onclick="simHeapOp('pop')">heappop()</button>
+        <button type="button" class="btn btn--primary btn--sm" onclick="simHeapOp('cookie')">Mix 2 Cookies (a+2b)</button>
+        <button type="button" class="btn btn--ghost btn--sm" onclick="simHeapOp('reset')">Reset</button>`;
+    case `bisect`:
+      return `
+        <div class="sim-field"><label for="sim-bisect-target">Target</label><input id="sim-bisect-target" class="sim-input" type="number" value="20"></div>
+        <button type="button" class="btn btn--secondary btn--sm" onclick="simBisectOp('left')">Step bisect_left</button>
+        <button type="button" class="btn btn--blue btn--sm" onclick="simBisectOp('right')">Step bisect_right</button>
+        <button type="button" class="btn btn--primary btn--sm" onclick="simBisectOp('insort')">insort()</button>
+        <button type="button" class="btn btn--ghost btn--sm" onclick="simBisectOp('reset')">Reset</button>`;
+    case `consistent-hashing`:
+      return `
+        <button type="button" class="btn btn--secondary btn--sm" onclick="simHashRingOp('add-s4')">Add Server S4 (90°)</button>
+        <button type="button" class="btn btn--primary btn--sm" onclick="simHashRingOp('remove-s2')">Remove S2 (150°)</button>
+        <button type="button" class="btn btn--ghost btn--sm" onclick="simHashRingOp('reset')">Reset Ring</button>`;
+    case `lru-cache`:
+      return `
+        <button type="button" class="btn btn--secondary btn--sm" onclick="simLruOp('get', 'C')">get('C')</button>
+        <button type="button" class="btn btn--secondary btn--sm" onclick="simLruOp('get', 'B')">get('B')</button>
+        <button type="button" class="btn btn--primary btn--sm" onclick="simLruOp('put', 'D')">put('D')</button>
+        <button type="button" class="btn btn--primary btn--sm" onclick="simLruOp('put', 'E')">put('E')</button>
+        <button type="button" class="btn btn--ghost btn--sm" onclick="simLruOp('reset')">Reset</button>`;
+    case `skip-list`:
+      return `
+        <div class="sim-field"><label for="sim-skip-target">Target</label>
+          <select id="sim-skip-target" class="sim-input" onchange="simSkipOp('target')">
+            <option value="42" selected>42</option>
+            <option value="40">40</option>
+            <option value="70">70</option>
+            <option value="55">55</option>
+          </select>
+        </div>
+        <button type="button" class="btn btn--secondary btn--sm" onclick="simSkipOp('step')">Step Search</button>
+        <button type="button" class="btn btn--ghost btn--sm" onclick="simSkipOp('reset')">Reset</button>`;
+    case `b-tree`:
+      return `
+        <div class="sim-field"><label for="sim-btree-target">Find Key</label>
+          <select id="sim-btree-target" class="sim-input">
+            <option value="15">15</option>
+            <option value="42" selected>42</option>
+            <option value="74">74</option>
+          </select>
+        </div>
+        <button type="button" class="btn btn--secondary btn--sm" onclick="simBTreeOp('step')">Step Disk Hop</button>
+        <button type="button" class="btn btn--primary btn--sm" onclick="simBTreeOp('split')">Toggle Page Split</button>
+        <button type="button" class="btn btn--ghost btn--sm" onclick="simBTreeOp('reset')">Reset</button>`;
+    case `lsm-tree`:
+      return `
+        <div class="sim-field"><label for="sim-lsm-key">Key</label><input id="sim-lsm-key" class="sim-input" type="text" value="u1"></div>
+        <div class="sim-field"><label for="sim-lsm-val">Val</label><input id="sim-lsm-val" class="sim-input" type="text" value="v2"></div>
+        <button type="button" class="btn btn--secondary btn--sm" onclick="simLsmOp('write')">Write</button>
+        <button type="button" class="btn btn--primary btn--sm" onclick="simLsmOp('delete')">Tombstone</button>
+        <button type="button" class="btn btn--blue btn--sm" onclick="simLsmOp('read')">Read</button>
+        <button type="button" class="btn btn--ghost btn--sm" onclick="simLsmOp('flush')">Flush</button>
+        <button type="button" class="btn btn--ghost btn--sm" onclick="simLsmOp('compact')">Compact</button>`;
+    case `bloom-filter`:
+      return `
+        <div class="sim-field"><label for="sim-bloom-word">Word</label>
+          <select id="sim-bloom-word" class="sim-input sim-input--wide">
+            <option value="apple" selected>apple</option>
+            <option value="banana">banana</option>
+            <option value="grape">grape (collides!)</option>
+            <option value="kiwi">kiwi</option>
+            <option value="melon">melon</option>
+          </select>
+        </div>
+        <button type="button" class="btn btn--secondary btn--sm" onclick="simBloomOp('add')">Add Word</button>
+        <button type="button" class="btn btn--blue btn--sm" onclick="simBloomOp('check')">Check Word</button>
+        <button type="button" class="btn btn--ghost btn--sm" onclick="simBloomOp('reset')">Reset</button>`;
+    default:
+      return ``;
+  }
+}
+
+function renderSim(id) {
+  const canvas = document.getElementById(`sim-canvas-${id}`);
+  const logEl = document.getElementById(`sim-log-${id}`);
+  if (!canvas || !logEl) return;
+
+  if (id === `list`) renderListSim(canvas);
+  else if (id === `tuple`) renderTupleSim(canvas);
+  else if (id === `dict`) renderDictSim(canvas);
+  else if (id === `set`) renderSetSim(canvas);
+  else if (id === `counter`) renderCounterSim(canvas);
+  else if (id === `defaultdict`) renderDefaultdictSim(canvas);
+  else if (id === `ordereddict`) renderOrderedDictSim(canvas);
+  else if (id === `deque`) renderDequeSim(canvas);
+  else if (id === `heapq`) renderHeapSim(canvas);
+  else if (id === `bisect`) renderBisectSim(canvas);
+  else if (id === `consistent-hashing`) renderHashRingSim(canvas);
+  else if (id === `lru-cache`) renderLruSim(canvas);
+  else if (id === `skip-list`) renderSkipSim(canvas);
+  else if (id === `b-tree`) renderBTreeSim(canvas);
+  else if (id === `lsm-tree`) renderLsmSim(canvas);
+  else if (id === `bloom-filter`) renderBloomSim(canvas);
+
+  logEl.textContent = SIM[id].log;
+}
+
+// =========================================================================
+// 6. PAGE RENDERING & INTERACTIONS
+// =========================================================================
+function renderMasterTable() {
+  const tbody = document.getElementById(`master-table-body`);
+  if (!tbody) return;
+  tbody.innerHTML = STRUCTURES.map(st => `
+    <tr class="row-clickable" onclick="jumpToStructure('${st.id}')">
+      <td><strong>${st.num}. ${escapeHtml(st.name)}</strong></td>
+      <td class="mono-cell">${escapeHtml(st.tableRow.find)}</td>
+      <td class="mono-cell">${escapeHtml(st.tableRow.add)}</td>
+      <td class="mono-cell">${escapeHtml(st.tableRow.del)}</td>
+      <td>${escapeHtml(st.tableRow.order)}</td>
+      <td>${escapeHtml(st.tableRow.prod)}</td>
+    </tr>
+  `).join(``);
+}
+
+function renderJumpPills() {
+  const container = document.getElementById(`jump-pills`);
+  if (!container) return;
+  container.innerHTML = STRUCTURES.map(st => {
+    const mastered = appState.masteredIds.includes(st.id);
+    return `<button type="button" class="jump-pill${mastered ? ` is-mastered` : ``}" onclick="jumpToStructure('${st.id}')">${st.num} ${escapeHtml(st.id)}</button>`;
+  }).join(``);
+}
+
+function renderChapters() {
+  const container = document.getElementById(`chapters-container`);
+  if (!container) return;
+
+  container.innerHTML = STRUCTURES.map(st => {
+    const isMastered = appState.masteredIds.includes(st.id);
+    const isBookmarked = appState.bookmarkedIds.includes(st.id);
+    return `
+      <article class="chapter-card" id="sec-${st.id}" data-category="${st.category}" data-id="${st.id}">
+        <div class="chapter-header">
+          <div class="chapter-title-wrap">
+            <div class="chapter-badges">
+              <span class="stamp">${st.num} · ${escapeHtml(st.categoryLabel)}</span>
+              ${st.badges.map(b => `<span class="stamp stamp--outline">${escapeHtml(b)}</span>`).join(``)}
+            </div>
+            <h2 class="chapter-name">${escapeHtml(st.name)}</h2>
+          </div>
+          <div style="display:flex;gap:var(--space-xs);flex-wrap:wrap;">
+            <button type="button" class="btn btn--sm ${isBookmarked ? `btn--secondary` : `btn--ghost`}" id="bm-btn-${st.id}" onclick="toggleBookmark('${st.id}')">
+              ${isBookmarked ? `Bookmarked` : `Bookmark`}
+            </button>
+            <button type="button" class="btn btn--sm ${isMastered ? `btn--blue` : `btn--ghost`}" id="mast-btn-${st.id}" onclick="toggleMastered('${st.id}')">
+              ${isMastered ? `Mastered` : `Mark Mastered`}
+            </button>
+          </div>
+        </div>
+
+        <div class="chapter-main-grid">
+          <div>
+            <div class="analogy-box">
+              <span class="mono-label">10-Year-Old Mental Model</span>
+              <p class="analogy-box__text">${escapeHtml(st.analogy)}</p>
+            </div>
+            <ul class="meta-points">
+              ${st.points.map(p => `<li>${escapeHtml(p)}</li>`).join(``)}
+            </ul>
+            <div class="prod-row" aria-label="Real-world production systems">
+              ${st.production.map(p => `<span class="prod-chip">${escapeHtml(p)}</span>`).join(``)}
+            </div>
+          </div>
+
+          <div class="sim-stage" aria-label="Interactive Visualizer for ${escapeHtml(st.name)}">
+            <div style="display:flex;justify-content:space-between;align-items:center;gap:var(--space-sm);flex-wrap:wrap;">
+              <span class="mono-label">Interactive Operation Lab</span>
+            </div>
+            <div class="sim-controls">
+              ${buildSimControls(st.id)}
+            </div>
+            <div class="sim-canvas" id="sim-canvas-${st.id}"></div>
+            <div class="sim-log" id="sim-log-${st.id}" role="status" aria-live="polite"></div>
+          </div>
+        </div>
+
+        <div class="chapter-tri-grid">
+          <!-- Flashcard -->
+          <div class="subpanel">
+            <span class="mono-label">Quick-Recall Flashcard</span>
+            <button type="button" class="flashcard-face" id="fc-btn-${st.id}" onclick="flipChapterCard('${st.id}')">
+              <span class="mono-label" id="fc-lbl-${st.id}">Question (Click to Flip)</span>
+              <span id="fc-txt-${st.id}" style="font-weight:600;">${escapeHtml(st.flashcard.q)}</span>
+              <span class="mono-label" id="fc-hint-${st.id}">Reveal answer →</span>
+            </button>
+          </div>
+
+          <!-- Python Implementation -->
+          <div class="subpanel">
+            <div style="display:flex;justify-content:space-between;align-items:center;gap:var(--space-xs);">
+              <span class="mono-label">Python Implementation</span>
+              <button type="button" class="btn btn--ghost btn--sm" id="copy-btn-${st.id}" onclick="copyCode('${st.id}')">Copy</button>
+            </div>
+            <pre class="code-pre"><code>${highlightPython(st.code)}</code></pre>
+          </div>
+
+          <!-- LeetCode / HackerRank Problem -->
+          <div class="subpanel">
+            <div style="display:flex;justify-content:space-between;align-items:center;gap:var(--space-xs);flex-wrap:wrap;">
+              <span class="stamp stamp--yellow">${escapeHtml(st.problem.source)}</span>
+              <button type="button" class="btn btn--secondary btn--sm" id="sol-btn-${st.id}" onclick="toggleSolution('${st.id}')">Show Solution</button>
+            </div>
+            <strong style="font-size:0.98rem;">${escapeHtml(st.problem.title)}</strong>
+            <p style="margin:0;font-size:0.9rem;color:var(--on-surface-variant);">${escapeHtml(st.problem.insight)}</p>
+            <div class="solution-drawer" id="sol-drawer-${st.id}">
+              <pre class="code-pre"><code>${highlightPython(st.problem.solution)}</code></pre>
+            </div>
+          </div>
+        </div>
+      </article>
+    `;
+  }).join(``);
+
+  STRUCTURES.forEach(st => renderSim(st.id));
+}
+
+// =========================================================================
+// 7. FILTERING, FLASHCARDS & DRILL LOGIC (Hoisted function declarations)
+// =========================================================================
+function selectNeed(key, btnEl) {
+  const data = NEED_MAP[key];
+  if (!data) return;
+  appState.selectedNeed = key;
+
+  const chips = document.querySelectorAll(`#need-chips button`);
+  chips.forEach(b => b.classList.remove(`btn--active`));
+  if (btnEl) btnEl.classList.add(`btn--active`);
+
+  const titleEl = document.getElementById(`need-title`);
+  const whyEl = document.getElementById(`need-why`);
+  const avoidEl = document.getElementById(`need-avoid`);
+  if (titleEl) titleEl.textContent = data.title;
+  if (whyEl) whyEl.textContent = data.why;
+  if (avoidEl) avoidEl.textContent = data.avoid;
+  persistState();
+}
+
+function jumpToSelectedNeed() {
+  const data = NEED_MAP[appState.selectedNeed];
+  if (data) jumpToStructure(data.id);
+}
+
+function jumpToStructure(id) {
+  // Make sure it is visible if filtered out
+  const card = document.getElementById(`sec-${id}`);
+  if (card && card.classList.contains(`is-hidden`)) {
+    clearAllFilters();
+  }
+  const target = document.getElementById(`sec-${id}`);
+  if (target) {
+    target.scrollIntoView({ behavior: `smooth`, block: `start` });
+  }
+}
+
+function applyFilters() {
+  const q = appState.searchQuery.trim().toLowerCase();
+  let visibleCount = 0;
+
+  STRUCTURES.forEach(st => {
+    const el = document.getElementById(`sec-${st.id}`);
+    if (!el) return;
+    let catMatch = true;
+    if (appState.activeCategory === `bookmarked`) {
+      catMatch = appState.bookmarkedIds.includes(st.id);
+    } else if (appState.activeCategory !== `all`) {
+      catMatch = st.category === appState.activeCategory;
+    }
+
+    const haystack = `${st.name} ${st.analogy} ${st.production.join(` `)} ${st.badges.join(` `)} ${st.problem.title}`.toLowerCase();
+    const textMatch = !q || haystack.includes(q);
+
+    if (catMatch && textMatch) {
+      el.classList.remove(`is-hidden`);
+      visibleCount++;
+    } else {
+      el.classList.add(`is-hidden`);
+    }
+  });
+
+  const emptyEl = document.getElementById(`chapters-empty-state`);
+  if (emptyEl) {
+    if (visibleCount === 0) emptyEl.classList.add(`is-visible`);
+    else emptyEl.classList.remove(`is-visible`);
+  }
+}
+
+function setCategoryFilter(cat, btnEl) {
+  appState.activeCategory = cat;
+  const group = document.querySelectorAll(`.filter-group button`);
+  group.forEach(b => b.classList.remove(`btn--active`));
+  if (btnEl) btnEl.classList.add(`btn--active`);
+  applyFilters();
+  persistState();
+}
+
+function setSearchQuery(val) {
+  appState.searchQuery = val || ``;
+  applyFilters();
+}
+
+function clearAllFilters() {
+  appState.activeCategory = `all`;
+  appState.searchQuery = ``;
+  const inp = document.getElementById(`structure-search`);
+  if (inp) inp.value = ``;
+  const group = document.querySelectorAll(`.filter-group button`);
+  group.forEach((b, idx) => {
+    if (idx === 0) b.classList.add(`btn--active`);
+    else b.classList.remove(`btn--active`);
+  });
+  applyFilters();
+  persistState();
+}
+
+function flipChapterCard(id) {
+  const st = STRUCTURES.find(x => x.id === id);
+  if (!st) return;
+  const flipped = !appState.flippedCards[id];
+  appState.flippedCards[id] = flipped;
+
+  const btn = document.getElementById(`fc-btn-${id}`);
+  const lbl = document.getElementById(`fc-lbl-${id}`);
+  const txt = document.getElementById(`fc-txt-${id}`);
+  const hint = document.getElementById(`fc-hint-${id}`);
+  if (btn) btn.classList.toggle(`is-flipped`, flipped);
+  if (lbl) lbl.textContent = flipped ? `Answer (Click to Hide)` : `Question (Click to Flip)`;
+  if (txt) txt.textContent = flipped ? st.flashcard.a : st.flashcard.q;
+  if (hint) hint.textContent = flipped ? `← Back to question` : `Reveal answer →`;
+}
+
+function toggleSolution(id) {
+  const drawer = document.getElementById(`sol-drawer-${id}`);
+  const btn = document.getElementById(`sol-btn-${id}`);
+  if (!drawer || !btn) return;
+  const open = drawer.classList.toggle(`is-open`);
+  btn.textContent = open ? `Hide Solution` : `Show Solution`;
+}
+
+function copyCode(id) {
+  const st = STRUCTURES.find(x => x.id === id);
+  const btn = document.getElementById(`copy-btn-${id}`);
+  if (!st || !btn) return;
+  if (navigator.clipboard && navigator.clipboard.writeText) {
+    navigator.clipboard.writeText(st.code).then(() => {
+      btn.textContent = `Copied!`;
+      setTimeout(() => { btn.textContent = `Copy`; }, 1200);
+    }).catch(() => {
+      btn.textContent = `Selected`;
+    });
+  } else {
+    btn.textContent = `Ready`;
+  }
+}
+
+function toggleMastered(id) {
+  const idx = appState.masteredIds.indexOf(id);
+  if (idx >= 0) appState.masteredIds.splice(idx, 1);
+  else appState.masteredIds.push(id);
+  syncMasteryUI();
+  persistState();
+}
+
+function toggleBookmark(id) {
+  const idx = appState.bookmarkedIds.indexOf(id);
+  if (idx >= 0) appState.bookmarkedIds.splice(idx, 1);
+  else appState.bookmarkedIds.push(id);
+  const btn = document.getElementById(`bm-btn-${id}`);
+  if (btn) {
+    const active = appState.bookmarkedIds.includes(id);
+    btn.textContent = active ? `Bookmarked` : `Bookmark`;
+    btn.className = `btn btn--sm ${active ? `btn--secondary` : `btn--ghost`}`;
+  }
+  if (appState.activeCategory === `bookmarked`) applyFilters();
+  persistState();
+}
+
+function syncMasteryUI() {
+  const count = appState.masteredIds.length;
+  const badge = document.getElementById(`mastery-count-badge`);
+  const fill = document.getElementById(`mastery-bar-fill`);
+  const bar = document.getElementById(`mastery-progressbar`);
+  if (badge) badge.textContent = `${count} / ${STRUCTURES.length} Mastered`;
+  if (fill) fill.style.width = `${(count / STRUCTURES.length) * 100}%`;
+  if (bar) bar.setAttribute(`aria-valuenow`, String(count));
+
+  STRUCTURES.forEach(st => {
+    const btn = document.getElementById(`mast-btn-${st.id}`);
+    const mastered = appState.masteredIds.includes(st.id);
+    if (btn) {
+      btn.textContent = mastered ? `Mastered` : `Mark Mastered`;
+      btn.className = `btn btn--sm ${mastered ? `btn--blue` : `btn--ghost`}`;
+    }
+  });
+  renderJumpPills();
+  renderDrillCard();
+}
+
+function resetAllProgress(btn) {
+  if (!btn) return;
+  if (btn.dataset.armed !== `true`) {
+    btn.dataset.armed = `true`;
+    btn.textContent = `Click again to reset`;
+    setTimeout(() => {
+      if (btn.dataset.armed === `true`) {
+        btn.dataset.armed = `false`;
+        btn.textContent = `Reset Progress`;
+      }
+    }, 3500);
+    return;
+  }
+  btn.dataset.armed = `false`;
+  btn.textContent = `Reset Progress`;
+  appState.masteredIds = [];
+  appState.bookmarkedIds = [];
+  appState.flippedCards = {};
+  STRUCTURES.forEach(st => {
+    const bBtn = document.getElementById(`bm-btn-${st.id}`);
+    if (bBtn) { bBtn.textContent = `Bookmark`; bBtn.className = `btn btn--sm btn--ghost`; }
+  });
+  syncMasteryUI();
+  clearAllFilters();
+  persistState();
+}
+
+// GLOBAL FLASHCARD DRILL
+function toggleGlobalDrill() {
+  const drawer = document.getElementById(`global-drill-drawer`);
+  if (!drawer) return;
+  const open = drawer.classList.toggle(`is-open`);
+  if (open) renderDrillCard();
+}
+
+function renderDrillCard() {
+  const st = STRUCTURES[appState.drillIndex];
+  if (!st) return;
+  const topic = document.getElementById(`drill-topic-label`);
+  const faceLbl = document.getElementById(`drill-face-label`);
+  const txt = document.getElementById(`drill-card-text`);
+  const hint = document.getElementById(`drill-card-hint`);
+  const mBtn = document.getElementById(`drill-master-btn`);
+  const mastered = appState.masteredIds.includes(st.id);
+
+  if (topic) topic.textContent = `Card ${appState.drillIndex + 1} of ${STRUCTURES.length} · ${st.name}`;
+  if (faceLbl) faceLbl.textContent = appState.drillFlipped ? `Answer — Click to Flip Back` : `Question — Click to Flip`;
+  if (txt) txt.textContent = appState.drillFlipped ? st.flashcard.a : st.flashcard.q;
+  if (hint) hint.textContent = appState.drillFlipped ? `Mental model: ${st.analogy}` : `Tap to reveal answer`;
+  if (mBtn) mBtn.textContent = mastered ? `Mastered ✓` : `Mark Mastered`;
+}
+
+function drillFlip() {
+  appState.drillFlipped = !appState.drillFlipped;
+  renderDrillCard();
+}
+
+function drillNext() {
+  appState.drillIndex = (appState.drillIndex + 1) % STRUCTURES.length;
+  appState.drillFlipped = false;
+  renderDrillCard();
+}
+
+function drillPrev() {
+  appState.drillIndex = (appState.drillIndex - 1 + STRUCTURES.length) % STRUCTURES.length;
+  appState.drillFlipped = false;
+  renderDrillCard();
+}
+
+function drillToggleMastered() {
+  const st = STRUCTURES[appState.drillIndex];
+  if (st) toggleMastered(st.id);
+}
+
+// =========================================================================
+// 8. INITIALIZATION
+// =========================================================================
+async function initApp() {
+  initDefaultSimData();
+  renderMasterTable();
+  renderChapters();
+
+  if (window.notebookAppApi && typeof window.notebookAppApi.getAppState === 'function') {
+    try {
+      const saved = await window.notebookAppApi.getAppState();
+      if (saved) {
+        if (Array.isArray(saved.masteredIds)) appState.masteredIds = saved.masteredIds;
+        if (Array.isArray(saved.bookmarkedIds)) appState.bookmarkedIds = saved.bookmarkedIds;
+        if (saved.activeCategory) {
+          appState.activeCategory = saved.activeCategory;
+          const filterBtns = document.querySelectorAll(`.filter-group button`);
+          filterBtns.forEach(b => {
+            const fnCall = b.getAttribute(`onclick`) || ``;
+            b.classList.toggle(`btn--active`, fnCall.includes(`'${saved.activeCategory}'`));
+          });
+        }
+        if (saved.selectedNeed && NEED_MAP[saved.selectedNeed]) {
+          const needBtns = document.querySelectorAll(`#need-chips button`);
+          let matchedNeedBtn = null;
+          needBtns.forEach(b => {
+            const fnCall = b.getAttribute(`onclick`) || ``;
+            if (fnCall.includes(`'${saved.selectedNeed}'`)) matchedNeedBtn = b;
+          });
+          selectNeed(saved.selectedNeed, matchedNeedBtn);
+        }
+      }
+    } catch (e) {
+      // Ignore restore errors in standalone preview
+    }
+  }
+
+  // Sync restored bookmarks
+  appState.bookmarkedIds.forEach(id => {
+    const btn = document.getElementById(`bm-btn-${id}`);
+    if (btn) { btn.textContent = `Bookmarked`; btn.className = `btn btn--sm btn--secondary`; }
+  });
+
+  syncMasteryUI();
+  applyFilters();
+
+  // Keyboard support for Rapid Flashcard Drill (Space flips, ArrowLeft/Right navigates)
+  document.addEventListener(`keydown`, (ev) => {
+    const drawer = document.getElementById(`global-drill-drawer`);
+    if (!drawer || !drawer.classList.contains(`is-open`)) return;
+    const tag = (ev.target && ev.target.tagName) ? ev.target.tagName.toLowerCase() : ``;
+    if (tag === `input` || tag === `textarea` || tag === `select` || tag === `button`) return;
+    if (ev.code === `Space`) { ev.preventDefault(); drillFlip(); }
+    else if (ev.code === `ArrowRight`) { ev.preventDefault(); drillNext(); }
+    else if (ev.code === `ArrowLeft`) { ev.preventDefault(); drillPrev(); }
+  });
+
+  if (window.lucide && typeof window.lucide.createIcons === 'function') {
+    window.lucide.createIcons();
+  }
+  if (window.notebookAppApi && typeof window.notebookAppApi.notifyAppReady === 'function') {
+    window.notebookAppApi.notifyAppReady();
+  }
+}
+
+document.addEventListener(`DOMContentLoaded`, initApp);
+</script>
+</body>
+</html>
